@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/projects/beginner_projects/landing_page/index.html",
+      "permanent": true
+    }
+  ]
+}
