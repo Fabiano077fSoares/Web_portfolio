@@ -1,0 +1,754 @@
+/* style.css - App de Notas com Markdown */
+
+/* --- Variáveis e Temas --- */
+:root {
+    /* Fontes */
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: 'Fira Code', monospace;
+
+    /* Tema Claro (Light) */
+    --bg-main-light: #f4f4f5;
+    --bg-sidebar-light: #ffffff;
+    --bg-surface-light: #ffffff;
+    --text-primary-light: #18181b;
+    --text-secondary-light: #52525b;
+    --border-color-light: #e4e4e7;
+    --accent-color-light: #3b82f6;
+    /* Azul */
+    --accent-hover-light: #2563eb;
+    --danger-color-light: #ef4444;
+    --danger-hover-light: #dc2626;
+    --item-hover-light: #f1f5f9;
+    --item-active-light: #e2e8f0;
+    --scrollbar-thumb-light: #cbd5e1;
+
+    /* Tema Escuro (Dark) - Padrão */
+    --bg-main-dark: #000000;
+    --bg-sidebar-dark: linear-gradient(135deg, #1f0b2e 0%, #000000 100%);
+    --bg-surface-dark: linear-gradient(135deg, #1f0b2e 0%, #000000 100%);
+    --text-primary-dark: #fafafa;
+    --text-secondary-dark: #a1a1aa;
+    --border-color-dark: #3f3f46;
+    --accent-color-dark: #60a5fa;
+    --accent-hover-dark: #3b82f6;
+    --danger-color-dark: #f87171;
+    --danger-hover-dark: #ef4444;
+    --item-hover-dark: rgba(255, 255, 255, 0.05);
+    --item-active-dark: rgba(59, 130, 246, 0.2);
+    --scrollbar-thumb-dark: #52525b;
+}
+
+/* Aplicando o Tema Baseado em Classes no Body */
+body.light-theme {
+    --bg-main: var(--bg-main-light);
+    --bg-sidebar: var(--bg-sidebar-light);
+    --bg-surface: var(--bg-surface-light);
+    --text-primary: var(--text-primary-light);
+    --text-secondary: var(--text-secondary-light);
+    --border-color: var(--border-color-light);
+    --accent-color: var(--accent-color-light);
+    --accent-hover: var(--accent-hover-light);
+    --danger-color: var(--danger-color-light);
+    --danger-hover: var(--danger-hover-light);
+    --item-hover: var(--item-hover-light);
+    --item-active: var(--item-active-light);
+    --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+    /* Markdown Styles (Light Mode Fallback) */
+    --md-bold: #1e3a8a;
+    --md-italic: #1d4ed8;
+    --md-heading: #2563eb;
+    --md-quote: #3b82f6;
+    --md-link: #2563eb;
+    --md-code-bg: rgba(37, 99, 235, 0.1);
+}
+
+body.dark-theme,
+body {
+    /* Padrão (Fallback) */
+    --bg-main: var(--bg-main-dark);
+    --bg-sidebar: var(--bg-sidebar-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --border-color: var(--border-color-dark);
+    --accent-color: var(--accent-color-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --danger-color: var(--danger-color-dark);
+    --danger-hover: var(--danger-hover-dark);
+    --item-hover: var(--item-hover-dark);
+    --item-active: var(--item-active-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+
+    /* Markdown Styles (Dark Mode) */
+    --md-bold: #3b82f6;
+    /* Azul vibrante ideal para ler no preto/roxo */
+    --md-italic: #60a5fa;
+    --md-heading: #93c5fd;
+    --md-quote: #bfdbfe;
+    --md-link: #60a5fa;
+    --md-code-bg: rgba(59, 130, 246, 0.15);
+}
+
+/* --- Resets e Estilos Globais --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-sans);
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow: hidden;
+    /* App container will handle scroll */
+}
+
+/* Scrollbar Customizada */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
+/* --- Layout Principal --- */
+.app-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* --- Sidebar --- */
+.sidebar {
+    width: 320px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+    z-index: 10;
+}
+
+.sidebar-header {
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-container {
+    padding: 1rem;
+    position: relative;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.search-container i {
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.search-container input {
+    width: 100%;
+    padding: 0.5rem 0.5rem 0.5rem 2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.4);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.search-container input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Listas (Pastas e Notas) --- */
+.section-folders,
+.section-notes {
+    padding: 1rem 0;
+}
+
+.section-folders {
+    border-bottom: 1px solid var(--border-color);
+    max-height: 40%;
+    overflow-y: auto;
+}
+
+.section-notes {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.section-header {
+    padding: 0 1rem 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-header h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+ul {
+    list-style: none;
+}
+
+.list-item {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.2s;
+}
+
+.list-item:hover {
+    background-color: var(--item-hover);
+}
+
+.list-item.active {
+    background-color: var(--item-active);
+    border-left: 3px solid var(--accent-color);
+}
+
+.list-item-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    overflow: hidden;
+}
+
+.list-item-content i {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.list-item-content span {
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.list-item.active .list-item-content span,
+.list-item.active .list-item-content i {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.list-item-actions {
+    display: none;
+}
+
+.list-item:hover .list-item-actions {
+    display: flex;
+}
+
+/* --- Área Principal (Editor) --- */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* Important for flex children to truncate */
+    position: relative;
+}
+
+.mobile-header {
+    display: none;
+    /* Only on mobile */
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-sidebar);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mobile-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.mobile-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.editor-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.editor-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#note-title-input {
+    flex: 1;
+    font-size: 1.8rem;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    outline: none;
+    margin-right: 1rem;
+    font-family: var(--font-sans);
+}
+
+#note-title-input::placeholder {
+    color: var(--text-secondary);
+}
+
+/* --- Split View (Raw vs Preview) --- */
+.split-view {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    /* the panes will scroll */
+}
+
+.pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.raw-pane {
+    border-right: 1px solid var(--border-color);
+    background: var(--bg-main);
+}
+
+.preview-pane {
+    background: var(--bg-surface);
+}
+
+.pane-header {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    letter-spacing: 0.05em;
+}
+
+#markdown-input {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    padding: 1.5rem;
+    font-size: 1rem;
+    font-family: var(--font-mono);
+    line-height: 1.6;
+    outline: none;
+}
+
+#markdown-preview {
+    flex: 1;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+
+/* --- Empty State --- */
+.empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 2rem;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.empty-state h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- Botões e Ícones --- */
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.icon-btn:hover:not(:disabled) {
+    background-color: var(--item-active);
+    color: var(--text-primary);
+}
+
+.icon-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.icon-btn.danger:hover {
+    color: var(--danger-color);
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn.primary {
+    background-color: var(--accent-color);
+    color: #fff;
+}
+
+.btn.primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn.secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn.secondary:hover {
+    background-color: var(--item-active);
+}
+
+/* --- Modais --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal.modal-large {
+    max-width: 650px;
+}
+
+.modal-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 1.1rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.tutorial-content {
+    font-size: 0.95rem;
+}
+
+.tutorial-content h4 {
+    margin-top: 1.2rem;
+    margin-bottom: 0.4rem;
+    color: var(--accent-color);
+}
+
+.tutorial-content h4:first-child {
+    margin-top: 0;
+}
+
+.modal-body input {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-size: 1rem;
+    outline: none;
+}
+
+.modal-body input:focus {
+    border-color: var(--accent-color);
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* --- Markdown Renderizado Styles (GitHub style base) --- */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--md-heading, var(--text-primary));
+}
+
+.markdown-body h1 {
+    font-size: 2em;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.3em;
+}
+
+.markdown-body h2 {
+    font-size: 1.5em;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.3em;
+}
+
+.markdown-body p {
+    margin-bottom: 1em;
+}
+
+.markdown-body a {
+    color: var(--md-link, var(--accent-color));
+    text-decoration: none;
+}
+
+.markdown-body a:hover {
+    text-decoration: underline;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+    margin-bottom: 1em;
+    padding-left: 2em;
+}
+
+.markdown-body blockquote {
+    padding: 0 1em;
+    color: var(--md-quote, var(--text-secondary));
+    border-left: 0.25em solid var(--md-quote, var(--border-color));
+    margin: 0 0 1em 0;
+}
+
+.markdown-body code {
+    padding: 0.2em 0.4em;
+    margin: 0;
+    font-size: 85%;
+    font-family: var(--font-mono);
+    background: var(--md-code-bg, rgba(110, 118, 129, 0.2));
+    border-radius: 6px;
+}
+
+.markdown-body pre {
+    padding: 1rem;
+    overflow: auto;
+    font-size: 85%;
+    line-height: 1.45;
+    background: var(--md-code-bg, rgba(110, 118, 129, 0.1));
+    border-radius: 6px;
+    margin-bottom: 1em;
+}
+
+.markdown-body pre code {
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+}
+
+.markdown-body strong,
+.markdown-body b {
+    color: var(--md-bold, inherit);
+    font-weight: 800;
+}
+
+.markdown-body em,
+.markdown-body i {
+    color: var(--md-italic, inherit);
+}
+
+.markdown-body table {
+    border-spacing: 0;
+    border-collapse: collapse;
+    margin-bottom: 1em;
+    width: 100%;
+}
+
+.markdown-body table th,
+.markdown-body table td {
+    padding: 6px 13px;
+    border: 1px solid var(--border-color);
+}
+
+.markdown-body table tr:nth-child(2n) {
+    background: var(--item-hover);
+}
+
+/* --- Responsividade --- */
+.mobile-only {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-only {
+        display: flex;
+    }
+
+    .mobile-header {
+        display: flex;
+    }
+
+    /* Ocultar Sidebar por padrão no mobile */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    #close-sidebar-mobile {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+    }
+
+    .header-actions {
+        display: none;
+        /* Moves to mobile header */
+    }
+
+    /* Muda o Split View para Stack (Raw em cima, Preview embaixo) */
+    .split-view {
+        flex-direction: column;
+    }
+
+    .raw-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        max-height: 50vh;
+    }
+
+    .editor-header {
+        padding: 1rem;
+    }
+
+    #note-title-input {
+        font-size: 1.3rem;
+    }
+}

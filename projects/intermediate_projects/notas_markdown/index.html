@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Notes App</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="dark-theme"> <!-- Padrão é tema escuro -->
+
+    <div class="app-container">
+        <!-- Sidebar: Pastas e Lista de Notas -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="ph ph-notebook"></i> Notas.md</h2>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn" title="Alternar Tema">
+                        <i class="ph ph-sun"></i> <!-- Ícone muda via JS -->
+                    </button>
+                    <!-- Botão do Tutorial -->
+                    <button id="tutorial-btn" class="icon-btn" title="Guia do Markdown">
+                        <i class="ph ph-question"></i>
+                    </button>
+                    <!-- Link para a Landing Page (Hub) -->
+                    <a href="../../beginner_projects/landing_page/index.html" class="icon-btn back-btn"
+                        title="Voltar ao Portfólio">
+                        <i class="ph ph-house"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Buscar notas...">
+            </div>
+
+            <div class="sidebar-content">
+                <!-- Seção de Pastas -->
+                <div class="section-folders">
+                    <div class="section-header">
+                        <h3>Pastas</h3>
+                        <button id="new-folder-btn" class="icon-btn" title="Nova Pasta">
+                            <i class="ph ph-folder-plus"></i>
+                        </button>
+                    </div>
+                    <ul id="folder-list" class="folder-list">
+                        <!-- Pastas renderizadas via JS -->
+                    </ul>
+                </div>
+
+                <!-- Seção de Notas da Pasta Selecionada -->
+                <div class="section-notes">
+                    <div class="section-header">
+                        <h3 id="current-folder-title">Selecionar Pasta</h3>
+                        <button id="new-note-btn" class="icon-btn" title="Nova Nota" disabled>
+                            <i class="ph ph-file-plus"></i>
+                        </button>
+                    </div>
+                    <ul id="note-list" class="note-list">
+                        <!-- Notas renderizadas via JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Botão Mobile para fechar sidebar -->
+            <button id="close-sidebar-mobile" class="icon-btn mobile-only">
+                <i class="ph ph-x"></i>
+            </button>
+        </aside>
+
+        <!-- Área Principal: Editor e Preview -->
+        <main class="main-content">
+            <!-- Header Mobile para abrir a sidebar -->
+            <header class="mobile-header mobile-only">
+                <button id="open-sidebar-mobile" class="icon-btn">
+                    <i class="ph ph-list"></i>
+                </button>
+                <h2 id="mobile-header-title">Editor</h2>
+                <!-- Tema e Voltar no mobile -->
+                <div class="mobile-actions">
+                    <button id="theme-toggle-mobile" class="icon-btn" title="Alternar Tema">
+                        <i class="ph ph-sun"></i>
+                    </button>
+                    <button id="tutorial-btn-mobile" class="icon-btn" title="Guia do Markdown">
+                        <i class="ph ph-question"></i>
+                    </button>
+                    <a href="../../beginner_projects/landing_page/index.html" class="icon-btn back-btn"
+                        title="Voltar a Portfólio">
+                        <i class="ph ph-house"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="editor-container hidden" id="editor-container">
+                <!-- Header do Editor -->
+                <div class="editor-header">
+                    <input type="text" id="note-title-input" placeholder="Título da Nota" autocomplete="off">
+                    <div class="editor-actions">
+                        <button id="delete-note-btn" class="icon-btn danger" title="Excluir Nota">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split View: Raw Text (Markdown) e Rendered (HTML) -->
+                <div class="split-view">
+                    <div class="pane raw-pane">
+                        <div class="pane-header">Markdown</div>
+                        <textarea id="markdown-input" placeholder="Comece a digitar em Markdown...
+# Título H1
+## Título H2
+**Negrito** ou *Itálico*
+- Item de lista
+1. Item numerado
+> Citação
+`Código inline`
+```javascript
+// Bloco de código
+console.log('Olá Mundo');
+```"></textarea>
+                    </div>
+                    <div class="pane preview-pane">
+                        <div class="pane-header">Visualização</div>
+                        <div id="markdown-preview" class="markdown-body">
+                            <!-- Preview renderizado via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State (Nenhuma nota selecionada) -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">
+                    <i class="ph ph-file-text"></i>
+                </div>
+                <h2>Nenhuma nota selecionada</h2>
+                <p>Selecione uma pasta e crie uma nota, ou escolha uma nota existente na barra lateral.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modais -->
+    <div id="folder-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Nova Pasta</h3>
+                <button class="icon-btn close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="folder-name-input" placeholder="Nome da pasta..." autocomplete="off">
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary cancel-modal">Cancelar</button>
+                <button class="btn primary" id="confirm-folder-btn">Criar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Tutorial Markdown -->
+    <div id="tutorial-modal" class="modal-overlay hidden">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3><i class="ph ph-book-open"></i> Guia Básico de Markdown</h3>
+                <button class="icon-btn close-tutorial"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body markdown-body tutorial-content">
+                <h4>Títulos</h4>
+                <p>Use <code>#</code> para criar títulos.</p>
+                <pre><code># Título (H1)
+## Subtítulo (H2)</code></pre>
+
+                <h4>Formatação e Listas</h4>
+                <p>Use <code>**negrito**</code>, <code>*itálico*</code> ou <code>~~rasurado~~</code>.</p>
+                <pre><code>- Lista com marcadores
+  - Sub-item
+1. Lista numerada</code></pre>
+
+                <h4>Citação e Códigos</h4>
+                <pre><code>> Bloqueio de citação
+Usando crases: `código inline`
+```javascript
+// Bloco de código
+```</code></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn primary close-tutorial">Entendi</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

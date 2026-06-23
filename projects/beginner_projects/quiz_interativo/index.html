@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Quiz Interativo moderno com feedback em tempo real e resultados personalizados">
+    <meta name="author" content="Desenvolvedor Web">
+    <title>Quiz Interativo | Portfólio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="../landing_page/index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+            <h1 class="header-title">Quiz Interativo</h1>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Start Screen -->
+            <div id="start-screen" class="screen active">
+                <div class="quiz-card welcome-card">
+                    <div class="card-glow"></div>
+                    <div class="welcome-content">
+                        <div class="quiz-icon-main">🧠</div>
+                        <h2>Pronto para o Desafio?</h2>
+                        <p>Teste seus conhecimentos em Desenvolvimento Web e Design neste quiz interativo.</p>
+
+                        <div class="quiz-info-mini">
+                            <div class="info-item">
+                                <span class="info-label">Questões</span>
+                                <span class="info-value" id="total-questions-count">10</span>
+                            </div>
+                            <div class="info-divider"></div>
+                            <div class="info-item">
+                                <span class="info-label">Dificuldade</span>
+                                <span class="info-value">Média</span>
+                            </div>
+                        </div>
+
+                        <button id="start-btn" class="btn btn-primary btn-xl">
+                            <span> Começar Quiz </span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="screen">
+                <div class="quiz-progress-container">
+                    <div class="progress-info">
+                        <span id="question-number">Questão 1 de 10</span>
+                        <span id="score-display">Pontos: 0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-card question-card">
+                    <div class="card-glow"></div>
+                    <div class="question-container">
+                        <h2 id="question-text">Carregando pergunta...</h2>
+
+                        <div id="options-container" class="options-grid">
+                            <!-- Options will be generated here -->
+                        </div>
+                    </div>
+
+                    <div class="quiz-footer">
+                        <div id="feedback-message" class="feedback-message">
+                            <!-- Feedback shown here -->
+                        </div>
+                        <button id="next-btn" class="btn btn-primary hidden">
+                            <span>Próxima</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="result-screen" class="screen">
+                <div class="quiz-card result-card">
+                    <div class="card-glow"></div>
+                    <div class="result-content">
+                        <div id="result-emoji" class="result-emoji">🏆</div>
+                        <h2 id="result-title">Incrível!</h2>
+                        <div class="score-summary">
+                            <div class="final-score">
+                                <span id="correct-answers">0</span>
+                                <small>/<span class="total-questions">10</span> acertos</small>
+                            </div>
+                            <p id="result-text">Você demonstrou excelente conhecimento!</p>
+                        </div>
+
+                        <div class="result-actions">
+                            <button id="restart-btn" class="btn btn-primary">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M23 4v6h-6M1 20v-6h6" />
+                                    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                                </svg>
+                                <span>Tentar Novamente</span>
+                            </button>
+                            <a href="../landing_page/index.html" class="btn btn-secondary">
+                                <span>Voltar ao Início</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Projeto do Portfólio • Quiz Interativo & Gamificação</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

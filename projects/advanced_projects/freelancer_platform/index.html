@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plataforma de Freelancers - Conecte-se com profissionais e encontre projetos">
+    <meta name="author" content="Desenvolvedor">
+    <title>FreelaPro - Plataforma de Freelancers</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Vue.js 3 (Production Build) -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- ============================================================
+         APLICAÇÃO VUE.JS - PLATAFORMA DE FREELANCERS
+         Arquitetura: Context-Mode + Superpowers
+         ============================================================ -->
+    
+    <div id="app" :class="[theme, { 'sidebar-open': sidebarOpen }]">
+        
+        <!-- ============================================================
+             LAYOUT - NAVBAR PRINCIPAL
+             ============================================================ -->
+        <header class="navbar" :class="{ scrolled: isScrolled }">
+            <div class="navbar-container">
+                <!-- Logo -->
+                <a href="#" class="logo" @click.prevent="navigateTo('dashboard')">
+                    <span class="logo-icon"><i class="ph ph-briefcase"></i></span>
+                    <span class="logo-text">Freela<span class="logo-highlight">Pro</span></span>
+                </a>
+                
+                <!-- Voltar ao Portfólio (Link no Navbar) -->
+                <a href="../../beginner_projects/landing_page/index.html" class="back-to-portfolio">
+                    <i class="ph ph-arrow-left"></i>
+                    <span>Voltar ao Portfólio</span>
+                </a>
+                
+                <!-- Navigation Desktop -->
+                <nav class="nav-menu" :class="{ active: mobileMenuOpen }">
+                    <a href="#" class="nav-link" 
+                       :class="{ active: currentView === 'dashboard' }"
+                       @click.prevent="navigateTo('dashboard')">
+                        <i class="ph ph-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-link" 
+                       :class="{ active: currentView === 'projects' }"
+                       @click.prevent="navigateTo('projects')">
+                        <i class="ph ph-folder-notch-open"></i>
+                        <span>Projetos</span>
+                    </a>
+                    <a href="#" class="nav-link" 
+                       :class="{ active: currentView === 'proposals' }"
+                       @click.prevent="navigateTo('proposals')">
+                        <i class="ph ph-file-text"></i>
+                        <span>Propostas</span>
+                    </a>
+                    <a href="#" class="nav-link" 
+                       :class="{ active: currentView === 'messages' }"
+                       @click.prevent="navigateTo('messages')">
+                        <i class="ph ph-chat-circle"></i>
+                        <span>Mensagens</span>
+                        <span class="badge" v-if="unreadMessages > 0">{{ unreadMessages }}</span>
+                    </a>
+                    <a href="#" class="nav-link" 
+                       :class="{ active: currentView === 'payments' }"
+                       @click.prevent="navigateTo('payments')">
+                        <i class="ph ph-wallet"></i>
+                        <span>Pagamentos</span>
+                    </a>
+                </nav>
+                
+                <!-- Actions -->
+                <div class="navbar-actions">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" @click="toggleTheme" :title="theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'">
+                        <i class="ph" :class="theme === 'dark' ? 'ph-sun' : 'ph-moon'"></i>
+                    </button>
+                    
+                    <!-- Notifications -->
+                    <button class="icon-btn notification-btn" @click="showNotifications = !showNotifications">
+                        <i class="ph ph-bell"></i>
+                        <span class="badge" v-if="notifications.length > 0">{{ notifications.length }}</span>
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="user-menu" @click="showUserMenu = !showUserMenu">
+                        <img :src="currentUser.avatar" :alt="currentUser.name" class="user-avatar">
+                        <div class="user-info">
+                            <span class="user-name">{{ currentUser.name }}</span>
+                            <span class="user-role">{{ currentUser.role === 'freelancer' ? 'Freelancer' : 'Cliente' }}</span>
+                        </div>
+                        <i class="ph ph-caret-down"></i>
+                        
+                        <!-- Dropdown -->
+                        <div class="dropdown-menu" v-show="showUserMenu">
+                            <a href="#" @click.prevent="navigateTo('profile')">
+                                <i class="ph ph-user"></i> Meu Perfil
+                            </a>
+                            <a href="#" @click.prevent="navigateTo('settings')">
+                                <i class="ph ph-gear"></i> Configurações
+                            </a>
+                            <a href="#" @click.prevent="clearCache">
+                                <i class="ph ph-trash"></i> Limpar Cache
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="danger" @click.prevent="logout">
+                                <i class="ph ph-sign-out"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Toggle -->
+                    <button class="mobile-toggle" @click="sidebarOpen = !sidebarOpen">
+                        <i class="ph" :class="sidebarOpen ? 'ph-x' : 'ph-list'"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- ============================================================
+             SIDEBAR MOBILE
+             ============================================================ -->
+        <aside class="sidebar" :class="{ open: sidebarOpen }">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Menu</span>
+                <button class="sidebar-close" @click="sidebarOpen = false">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link" 
+                   :class="{ active: currentView === 'dashboard' }"
+                   @click.prevent="navigateTo('dashboard'); sidebarOpen = false">
+                    <i class="ph ph-house"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-link" 
+                   :class="{ active: currentView === 'projects' }"
+                   @click.prevent="navigateTo('projects'); sidebarOpen = false">
+                    <i class="ph ph-folder-notch-open"></i>
+                    <span>Projetos</span>
+                </a>
+                <a href="#" class="sidebar-link" 
+                   :class="{ active: currentView === 'proposals' }"
+                   @click.prevent="navigateTo('proposals'); sidebarOpen = false">
+                    <i class="ph ph-file-text"></i>
+                    <span>Propostas</span>
+                </a>
+                <a href="#" class="sidebar-link" 
+                   :class="{ active: currentView === 'messages' }"
+                   @click.prevent="navigateTo('messages'); sidebarOpen = false">
+                    <i class="ph ph-chat-circle"></i>
+                    <span>Mensagens</span>
+                    <span class="badge" v-if="unreadMessages > 0">{{ unreadMessages }}</span>
+                </a>
+                <a href="#" class="sidebar-link" 
+                   :class="{ active: currentView === 'payments' }"
+                   @click.prevent="navigateTo('payments'); sidebarOpen = false">
+                    <i class="ph ph-wallet"></i>
+                    <span>Pagamentos</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../beginner_projects/landing_page/index.html" class="back-link">
+                    <i class="ph ph-arrow-left"></i>
+                    <span>Voltar ao Portfólio</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- ============================================================
+             OVERLAY MOBILE
+             ============================================================ -->
+        <div class="sidebar-overlay" v-show="sidebarOpen" @click="sidebarOpen = false"></div>
+        
+        <!-- ============================================================
+             MAIN CONTENT
+             ============================================================ -->
+        <main class="main-content">
+            
+            <!-- ============================================================
+                 VIEW: DASHBOARD
+                 ============================================================ -->
+            <section v-if="currentView === 'dashboard'" class="view view-dashboard">
+                <div class="view-header">
+                        <div class="view-title-area">
+                            <h1 class="view-title">Bem vindo a FlsSystems</h1>
+                            <p class="view-subtitle" v-if="currentUser">Conectando talentos a oportunidades incríveis</p>
+                        </div>
+                    <div class="view-actions">
+                        <button class="btn btn-primary" @click="showCreateProjectModal = true" v-if="currentUser.role === 'client'">
+                            <i class="ph ph-plus"></i>
+                            Novo Projeto
+                        </button>
+                        <button class="btn btn-primary" @click="navigateTo('projects')" v-else>
+                            <i class="ph ph-magnifying-glass"></i>
+                            Buscar Projetos
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card clickable" @click="navigateTo('projects')">
+                        <div class="stat-icon blue">
+                            <i class="ph ph-folder-notch-open"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value">{{ userStats.activeProjects }}</span>
+                            <span class="stat-label">Projetos Ativos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable" @click="navigateTo('proposals')">
+                        <div class="stat-icon green">
+                            <i class="ph ph-file-text"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value">{{ userStats.pendingProposals }}</span>
+                            <span class="stat-label">Propostas Pendentes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="ph ph-currency-circle-dollar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value">R$ {{ userStats.totalEarnings.toLocaleString('pt-BR') }}</span>
+                            <span class="stat-label">Total Ganho</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="ph ph-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value">{{ userStats.rating }}</span>
+                            <span class="stat-label">Avaliação Média</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Content -->
+                <div class="dashboard-grid">
+                    <!-- Recent Projects -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="ph ph-folder-notch-open"></i>
+                                Projetos Recentes
+                            </h3>
+                            <a href="#" class="card-link" @click.prevent="navigateTo('projects')">Ver todos</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="project-list">
+                                <div v-for="project in recentProjects" :key="project.id" class="project-item" 
+                                     @click="selectProject(project)">
+                                    <div class="project-info">
+                                        <span class="project-title">{{ project.title }}</span>
+                                        <span class="project-budget">R$ {{ project.budget.toLocaleString('pt-BR') }}</span>
+                                    </div>
+                                    <span class="status-badge" :class="project.status">
+                                        {{ getStatusLabel(project.status) }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Messages -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="ph ph-chat-circle"></i>
+                                Mensagens Recentes
+                            </h3>
+                            <a href="#" class="card-link" @click.prevent="navigateTo('messages')">Ver todas</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="message-list">
+                                <div v-for="chat in recentChats" :key="chat.id" class="message-item"
+                                     @click="openChat(chat)">
+                                    <img :src="chat.avatar" :alt="chat.name" class="message-avatar">
+                                    <div class="message-content">
+                                        <div class="message-header">
+                                            <span class="message-name">{{ chat.name }}</span>
+                                            <span class="message-time">{{ chat.lastMessageTime }}</span>
+                                        </div>
+                                        <p class="message-preview">{{ chat.lastMessage }}</p>
+                                    </div>
+                                    <span class="unread-dot" v-if="chat.unread"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pending Payments -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="ph ph-wallet"></i>
+                                Pagamentos
+                            </h3>
+                            <a href="#" class="card-link" @click.prevent="navigateTo('payments')">Ver todos</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="payment-list">
+                                <div v-for="payment in recentPayments" :key="payment.id" class="payment-item">
+                                    <div class="payment-info">
+                                        <span class="payment-project">{{ payment.project }}</span>
+                                        <span class="payment-date">{{ payment.date }}</span>
+                                    </div>
+                                    <div class="payment-amount">
+                                        <span class="amount">R$ {{ payment.amount.toLocaleString('pt-BR') }}</span>
+                                        <span class="status-badge small" :class="payment.status">
+                                            {{ getPaymentStatusLabel(payment.status) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Top Rated Reviews -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="ph ph-star"></i>
+                                Avaliações Recentes
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="review-list">
+                                <div v-for="review in recentReviews" :key="review.id" class="review-item">
+                                    <div class="review-header">
+                                        <img :src="review.fromAvatar" :alt="review.fromName" class="review-avatar">
+                                        <div class="review-info">
+                                            <span class="review-name">{{ review.fromName }}</span>
+                                            <div class="review-stars">
+                                                <i v-for="n in 5" :key="n" class="ph" 
+                                                   :class="n <= review.rating ? 'ph-star-fill' : 'ph-star'"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="review-comment">{{ review.comment }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ============================================================
+                 VIEW: PROJECTS
+                 ============================================================ -->
+            <section v-if="currentView === 'projects'" class="view view-projects">
+                <div class="view-header">
+                    <div class="view-title-area">
+                        <h1 class="view-title">Projetos</h1>
+                        <p class="view-subtitle">Gerencie seus projetos</p>
+                    </div>
+                    <div class="view-actions">
+                        <div class="search-box">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" v-model="searchQuery" placeholder="Buscar projetos...">
+                        </div>
+                        <select class="filter-select" v-model="statusFilter">
+                            <option value="">Todos os Status</option>
+                            <option value="open">Aberto</option>
+                            <option value="in_progress">Em Progresso</option>
+                            <option value="completed">Concluído</option>
+                        </select>
+                        <button class="btn btn-primary" @click="showCreateProjectModal = true" 
+                                v-if="currentUser.role === 'client'">
+                            <i class="ph ph-plus"></i>
+                            Novo Projeto
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Projects Grid -->
+                <div class="projects-grid">
+                    <div v-for="project in filteredProjects" :key="project.id" 
+                         class="project-card" @click="selectProject(project)">
+                        <div class="project-card-header">
+                            <span class="category-tag">{{ project.category }}</span>
+                        </div>
+                        <div class="project-card-badges">
+                            <span v-if="project.proposals && project.proposals.length > 0" class="proposals-badge">
+                                <i class="ph ph-users"></i>
+                                {{ project.proposals.length }} proposta(s)
+                            </span>
+                            <span class="status-badge" :class="project.status">
+                                {{ getStatusLabel(project.status) }}
+                            </span>
+                        </div>
+                        <h3 class="project-card-title">{{ project.title }}</h3>
+                        <p class="project-card-description">{{ project.description }}</p>
+                        <div class="project-card-footer">
+                            <div class="project-meta">
+                                <span class="meta-item">
+                                    <i class="ph ph-calendar"></i>
+                                    {{ project.deadline }}
+                                </span>
+                                <span class="meta-item">
+                                    <i class="ph ph-currency-circle-dollar"></i>
+                                    R$ {{ project.budget.toLocaleString('pt-BR') }}
+                                </span>
+                            </div>
+                            <div class="project-client" v-if="project.client">
+                                <img :src="project.client.avatar" :alt="project.client.name">
+                                <span>{{ project.client.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div v-if="filteredProjects.length === 0" class="empty-state">
+                    <i class="ph ph-folder-notch-open"></i>
+                    <h3>Nenhum projeto encontrado</h3>
+                    <p>Tente ajustar seus filtros ou criar um novo projeto</p>
+                </div>
+            </section>
+            
+            <!-- ============================================================
+                 VIEW: PROPOSALS
+                 ============================================================ -->
+            <section v-if="currentView === 'proposals'" class="view view-proposals">
+                <div class="view-header">
+                    <div class="view-title-area">
+                        <h1 class="view-title">Propostas</h1>
+                        <p class="view-subtitle">Gerencie suas propostas</p>
+                    </div>
+                    <div class="view-actions">
+                        <div class="tabs">
+                            <button class="tab" :class="{ active: proposalTab === 'sent' }" 
+                                    @click="proposalTab = 'sent'">
+                                Enviadas
+                            </button>
+                            <button class="tab" :class="{ active: proposalTab === 'received' }"
+                                    @click="proposalTab = 'received'">
+                                Recebidas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Proposals List -->
+                <div class="proposals-list">
+                    <div v-for="proposal in filteredProposals" :key="proposal.id" class="proposal-card">
+                        <div class="proposal-header">
+                            <div class="proposal-project">
+                                <span class="label">Projeto:</span>
+                                <span class="value">{{ proposal.projectTitle }}</span>
+                            </div>
+                            <span class="status-badge" :class="proposal.status">
+                                {{ getProposalStatusLabel(proposal.status) }}
+                            </span>
+                        </div>
+                        <div class="proposal-body">
+                            <div class="proposal-info">
+                                <div class="info-item" v-if="currentUser.role === 'client'">
+                                    <i class="ph ph-user"></i>
+                                    <span>{{ proposal.freelancerName }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="ph ph-currency-circle-dollar"></i>
+                                    <span>R$ {{ proposal.price.toLocaleString('pt-BR') }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="ph ph-calendar"></i>
+                                    <span>{{ proposal.deadline }} dias</span>
+                                </div>
+                            </div>
+                            <p class="proposal-message">{{ proposal.message }}</p>
+                        </div>
+                        <div class="proposal-actions">
+                            <button class="btn btn-secondary" @click="openChatFromProposal(proposal)">
+                                <i class="ph ph-chat-circle"></i>
+                                Mensagem
+                            </button>
+                            <button v-if="proposal.status === 'pending' && currentUser.role === 'client'" 
+                                    class="btn btn-success" @click="acceptProposal(proposal)">
+                                <i class="ph ph-check"></i>
+                                Aceitar
+                            </button>
+                            <button v-if="proposal.status === 'pending'" 
+                                    class="btn btn-danger" @click="rejectProposal(proposal)">
+                                <i class="ph ph-x"></i>
+                                Rejeitar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div v-if="filteredProposals.length === 0" class="empty-state">
+                    <i class="ph ph-file-text"></i>
+                    <h3>Nenhuma proposta</h3>
+                    <p v-if="proposalTab === 'sent'">Você ainda não enviou nenhuma proposta</p>
+                    <p v-else>Nenhuma proposta recebida para seus projetos</p>
+                </div>
+            </section>
+            
+            <!-- ============================================================
+                 VIEW: MESSAGES
+                 ============================================================ -->
+            <section v-if="currentView === 'messages'" class="view view-messages">
+                <div class="messages-container">
+                    <!-- Chat List -->
+                    <div class="chat-list-panel">
+                        <div class="panel-header">
+                            <h3>Mensagens</h3>
+                        </div>
+                        <div class="chat-list">
+                            <div v-for="chat in allChats" :key="chat.id" 
+                                 class="chat-item" :class="{ active: selectedChat?.id === chat.id }"
+                                 @click="openChat(chat)">
+                                <div class="chat-avatar-wrapper">
+                                    <img :src="chat.avatar" :alt="chat.name" class="chat-avatar">
+                                    <span class="online-indicator" v-if="chat.online"></span>
+                                </div>
+                                <div class="chat-info">
+                                    <div class="chat-header">
+                                        <span class="chat-name">{{ chat.name }}</span>
+                                        <span class="chat-time">{{ chat.lastMessageTime }}</span>
+                                    </div>
+                                    <p class="chat-preview">{{ chat.lastMessage }}</p>
+                                </div>
+                                <span class="unread-badge" v-if="chat.unread">{{ chat.unreadCount }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Window -->
+                    <div class="chat-window-panel" v-if="selectedChat">
+                        <div class="chat-window-header">
+                            <div class="chat-user-info">
+                                <img :src="selectedChat.avatar" :alt="selectedChat.name" class="chat-avatar">
+                                <div class="chat-user-details">
+                                    <span class="chat-user-name">{{ selectedChat.name }}</span>
+                                    <span class="chat-user-status">
+                                        <span class="online-dot" v-if="selectedChat.online"></span>
+                                        {{ selectedChat.online ? 'Online' : 'Offline' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chat-window-actions">
+                                <button class="icon-btn" @click="viewProjectDetails(selectedChat.projectId)">
+                                    <i class="ph ph-folder-notch-open"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Messages -->
+                        <div class="chat-messages" ref="chatMessages">
+                            <div v-for="message in selectedChat.messages" :key="message.id"
+                                 class="message" :class="{ mine: message.senderId === currentUser.id }">
+                                <div class="message-content">
+                                    <p class="message-text">{{ message.content }}</p>
+                                    <span class="message-time">{{ message.time }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Message Input -->
+                        <div class="chat-input-area">
+                            <div class="message-input-wrapper">
+                                <input type="text" v-model="newMessage" 
+                                       placeholder="Digite sua mensagem..."
+                                       @keyup.enter="sendMessage">
+                                <button class="attach-btn">
+                                    <i class="ph ph-paperclip"></i>
+                                </button>
+                                <button class="send-btn" @click="sendMessage">
+                                    <i class="ph ph-paper-plane-tilt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty Chat -->
+                    <div class="chat-window-panel empty" v-else>
+                        <div class="empty-chat">
+                            <i class="ph ph-chat-circle-dots"></i>
+                            <h3>Selecione uma conversa</h3>
+                            <p>Escolha uma conversa na lista ao lado</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ============================================================
+                 VIEW: PAYMENTS
+                 ============================================================ -->
+            <section v-if="currentView === 'payments'" class="view view-payments">
+                <div class="view-header">
+                    <div class="view-title-area">
+                        <h1 class="view-title">Pagamentos</h1>
+                        <p class="view-subtitle">Acompanhe suas transações</p>
+                    </div>
+                    <div class="view-actions">
+                        <div class="stats-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">Total Recebido</span>
+                                <span class="summary-value success">R$ {{ totalReceived.toLocaleString('pt-BR') }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Pendente</span>
+                                <span class="summary-value warning">R$ {{ totalPending.toLocaleString('pt-BR') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payments Table -->
+                <div class="payments-table-container">
+                    <table class="payments-table">
+                        <thead>
+                            <tr>
+                                <th>Projeto</th>
+                                <th>{{ currentUser.role === 'client' ? 'Freelancer' : 'Cliente' }}</th>
+                                <th>Valor</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="payment in allPayments" :key="payment.id">
+                                <td class="project-cell">
+                                    <a href="#" @click.prevent="viewPaymentProject(payment.projectId)">
+                                        {{ payment.project }}
+                                    </a>
+                                </td>
+                                <td class="user-cell">
+                                    <div class="user-info-cell">
+                                        <img v-if="payment.userAvatar" :src="payment.userAvatar" :alt="payment.userName">
+                                        <span v-else class="user-avatar-placeholder">
+                                            <i class="ph ph-user"></i>
+                                        </span>
+                                        <span>{{ payment.userName }}</span>
+                                    </div>
+                                </td>
+                                <td class="amount-cell">R$ {{ payment.amount.toLocaleString('pt-BR') }}</td>
+                                <td class="date-cell">{{ payment.date }}</td>
+                                <td class="status-cell">
+                                    <span class="status-badge" :class="payment.status">
+                                        {{ getPaymentStatusLabel(payment.status) }}
+                                    </span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button v-if="payment.status === 'pending' && currentUser.role === 'client'"
+                                            class="icon-btn success" @click="markAsPaid(payment)">
+                                        <i class="ph ph-check-circle"></i>
+                                    </button>
+                                    <button class="icon-btn" @click="viewPaymentDetails(payment)">
+                                        <i class="ph ph-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div v-if="allPayments.length === 0" class="empty-state">
+                    <i class="ph ph-wallet"></i>
+                    <h3>Nenhum pagamento</h3>
+                    <p>Seus pagamentos aparecerão aqui</p>
+                </div>
+            </section>
+            
+            <!-- ============================================================
+                 VIEW: PROJECT DETAIL
+                 ============================================================ -->
+            <section v-if="currentView === 'projectDetail'" class="view view-project-detail">
+                <div class="view-header">
+                    <button class="btn btn-secondary back-btn" @click="navigateTo('projects')">
+                        <i class="ph ph-arrow-left"></i>
+                        Voltar
+                    </button>
+                </div>
+                
+                <div class="project-detail-container" v-if="selectedProject">
+                    <div class="project-detail-main">
+                        <!-- Project Info -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div>
+                                    <span class="category-tag">{{ selectedProject.category }}</span>
+                                    <h1 class="detail-title">{{ selectedProject.title }}</h1>
+                                </div>
+                                <span class="status-badge large" :class="selectedProject.status">
+                                    {{ getStatusLabel(selectedProject.status) }}
+                                </span>
+                            </div>
+                            <p class="detail-description">{{ selectedProject.description }}</p>
+                            
+                            <div class="detail-meta">
+                                <div class="meta-item">
+                                    <i class="ph ph-calendar"></i>
+                                    <span>Prazo: {{ selectedProject.deadline }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="ph ph-currency-circle-dollar"></i>
+                                    <span>Orçamento: R$ {{ selectedProject.budget.toLocaleString('pt-BR') }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="ph ph-user"></i>
+                                    <span>Cliente: {{ selectedProject.client?.name }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Proposals for this project -->
+                        <div class="detail-card" v-if="selectedProject.proposals && currentUser.role === 'client'">
+                            <h3 class="card-title">
+                                <i class="ph ph-file-text"></i>
+                                Propostas ({{ selectedProject.proposals.length }})
+                            </h3>
+                            <div class="proposals-list-detail">
+                                <div v-for="proposal in selectedProject.proposals" :key="proposal.id" 
+                                     class="proposal-item">
+                                    <div class="proposal-user">
+                                        <img :src="proposal.freelancerAvatar" :alt="proposal.freelancerName">
+                                        <div class="proposal-user-info">
+                                            <span class="proposal-user-name">{{ proposal.freelancerName }}</span>
+                                            <div class="proposal-user-rating">
+                                                <i class="ph ph-star-fill"></i>
+                                                {{ proposal.freelancerRating }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="proposal-details">
+                                        <div class="proposal-price">R$ {{ proposal.price.toLocaleString('pt-BR') }}</div>
+                                        <div class="proposal-deadline">{{ proposal.deadline }} dias</div>
+                                    </div>
+                                    <div class="proposal-actions">
+                                        <button class="btn btn-success btn-sm" @click="acceptProposal(proposal)">
+                                            Aceitar
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" @click="openChatFromProposal(proposal)">
+                                            Chat
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Reviews -->
+                        <div class="detail-card">
+                            <h3 class="card-title">
+                                <i class="ph ph-star"></i>
+                                Avaliações
+                            </h3>
+                            <div class="reviews-list-detail">
+                                <div v-for="review in projectReviews" :key="review.id" class="review-item-detail">
+                                    <div class="review-header">
+                                        <img :src="review.fromAvatar" :alt="review.fromName">
+                                        <div class="review-info">
+                                            <span class="review-name">{{ review.fromName }}</span>
+                                            <div class="review-stars">
+                                                <i v-for="n in 5" :key="n" class="ph" 
+                                                   :class="n <= review.rating ? 'ph-star-fill' : 'ph-star'"></i>
+                                            </div>
+                                        </div>
+                                        <span class="review-date">{{ review.date }}</span>
+                                    </div>
+                                    <p class="review-comment">{{ review.comment }}</p>
+                                </div>
+                                <div v-if="projectReviews.length === 0" class="no-reviews">
+                                    <p>Ainda sem avaliações para este projeto</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sidebar -->
+                    <div class="project-detail-sidebar">
+                        <!-- Actions -->
+                        <div class="detail-card">
+                            <h3 class="card-title">Ações</h3>
+                            <div class="action-buttons">
+                                <button v-if="selectedProject.status === 'open' && currentUser.role === 'freelancer'"
+                                        class="btn btn-primary btn-block" @click="submitProposal">
+                                    <i class="ph ph-paper-plane-tilt"></i>
+                                    Enviar Proposta
+                                </button>
+                                <button v-if="selectedProject.status === 'in_progress'"
+                                        class="btn btn-primary btn-block" @click="navigateTo('messages')">
+                                    <i class="ph ph-chat-circle"></i>
+                                    Enviar Mensagem
+                                </button>
+                                <button v-if="selectedProject.status === 'completed' && !hasReviewed"
+                                        class="btn btn-primary btn-block" @click="showReviewModal = true">
+                                    <i class="ph ph-star"></i>
+                                    Avaliar Projeto
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Freelancer Info -->
+                        <div class="detail-card" v-if="selectedProject.freelancer">
+                            <h3 class="card-title">Freelancer</h3>
+                            <div class="freelancer-info">
+                                <img :src="selectedProject.freelancer.avatar" 
+                                     :alt="selectedProject.freelancer.name">
+                                <div class="freelancer-details">
+                                    <span class="freelancer-name">{{ selectedProject.freelancer.name }}</span>
+                                    <div class="freelancer-rating">
+                                        <i class="ph ph-star-fill"></i>
+                                        {{ selectedProject.freelancer.rating }}
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-block" @click="openChatWithFreelancer">
+                                <i class="ph ph-chat-circle"></i>
+                                Enviar Mensagem
+                            </button>
+                        </div>
+                        
+                        <!-- Payment Summary -->
+                        <div class="detail-card">
+                            <h3 class="card-title">Resumo do Pagamento</h3>
+                            <div class="payment-summary">
+                                <div class="summary-row">
+                                    <span>Valor do Projeto</span>
+                                    <span>R$ {{ selectedProject.budget.toLocaleString('pt-BR') }}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Taxa da Plataforma (10%)</span>
+                                    <span>-R$ {{ (selectedProject.budget * 0.1).toLocaleString('pt-BR') }}</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total</span>
+                                    <span>R$ {{ (selectedProject.budget * 0.9).toLocaleString('pt-BR') }}</span>
+                                </div>
+                            </div>
+                            <div class="payment-status" v-if="selectedProject.payment">
+                                <span class="status-badge" :class="selectedProject.payment.status">
+                                    Pagamento: {{ getPaymentStatusLabel(selectedProject.payment.status) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 VIEW: PROFILE
+                 ============================================================ -->
+            <section v-if="currentView === 'profile'" class="view view-profile">
+                <div class="view-header">
+                    <div class="view-title-area">
+                        <h1 class="view-title">Meu Perfil</h1>
+                        <p class="view-subtitle">Suas informações pessoais</p>
+                    </div>
+                </div>
+                
+                <div class="profile-container">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <img :src="currentUser.avatar" :alt="currentUser.name" class="profile-avatar">
+                            <div class="profile-info">
+                                <h2 class="profile-name" v-if="currentUser">{{ currentUser.name }}</h2>
+                                <span class="profile-role">{{ currentUser.role === 'freelancer' ? 'Freelancer' : 'Cliente' }}</span>
+                                <div class="profile-rating">
+                                    <i class="ph ph-star-fill"></i>
+                                    <span>{{ currentUser.rating || 0 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <span class="stat-number">{{ userStats.activeProjects }}</span>
+                                <span class="stat-label">Projetos Ativos</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-number">{{ userStats.pendingProposals }}</span>
+                                <span class="stat-label">Propostas</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-number">R$ {{ userStats.totalEarnings.toLocaleString('pt-BR') }}</span>
+                                <span class="stat-label">Ganhos Totais</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <div class="detail-card">
+                            <h3 class="card-title">
+                                <i class="ph ph-user"></i>
+                                Informações Pessoais
+                            </h3>
+                            <div class="info-list">
+                                <div class="info-item">
+                                    <span class="info-label">Nome</span>
+                                    <span class="info-value">{{ currentUser.name }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Email</span>
+                                    <span class="info-value">flssystem@email.com</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Membro desde</span>
+                                    <span class="info-value">Janeiro 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card" v-if="currentUser.role === 'freelancer'">
+                            <h3 class="card-title">
+                                <i class="ph ph-tools"></i>
+                                Habilidades
+                            </h3>
+                            <div class="skills-list">
+                                <span class="skill-tag">Vue.js</span>
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">Node.js</span>
+                                <span class="skill-tag">TypeScript</span>
+                                <span class="skill-tag">JavaScript</span>
+                                <span class="skill-tag">CSS3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 VIEW: SETTINGS
+                 ============================================================ -->
+            <section v-if="currentView === 'settings'" class="view view-settings">
+                <div class="view-header">
+                    <div class="view-title-area">
+                        <h1 class="view-title">Configurações</h1>
+                        <p class="view-subtitle">Personalize sua experiência</p>
+                    </div>
+                </div>
+                
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <h3 class="settings-title">
+                            <i class="ph ph-palette"></i>
+                            Aparência
+                        </h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Tema da Interface</span>
+                                <span class="setting-description">Escolha entre tema claro ou escuro</span>
+                            </div>
+                            <button class="btn btn-secondary" @click="toggleTheme">
+                                <i class="ph" :class="theme === 'dark' ? 'ph-sun' : 'ph-moon'"></i>
+                                {{ theme === 'dark' ? 'Modo Claro' : 'Modo Escuro' }}
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3 class="settings-title">
+                            <i class="ph ph-bell"></i>
+                            Notificações
+                        </h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Notificações por Email</span>
+                                <span class="setting-description">Receba atualizações sobre seus projetos</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Alertas de Propostas</span>
+                                <span class="setting-description">Seja notificado quando receber propostas</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3 class="settings-title">
+                            <i class="ph ph-lock"></i>
+                            Privacidade
+                        </h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Perfil Público</span>
+                                <span class="setting-description">Permitir que outros usuários vejam seu perfil</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Mostrar Status Online</span>
+                                <span class="setting-description">Indicar quando você está online</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3 class="settings-title">
+                            <i class="ph ph-info"></i>
+                            Sobre
+                        </h3>
+                        <div class="about-info">
+                            <p><strong>FreelaPro</strong> - Plataforma de Freelancers</p>
+                            <p>Versão 1.0.0</p>
+                            <p class="copyright">© 2024 FlsSystem. Todos os direitos reservados.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+        <!-- ============================================================
+             MODAIS
+             ============================================================ -->
+        
+        <!-- Create Project Modal -->
+        <div class="modal" v-if="showCreateProjectModal" @click.self="showCreateProjectModal = false">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Novo Projeto</h2>
+                    <button class="modal-close" @click="showCreateProjectModal = false">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+                <form @submit.prevent="createProject" class="modal-body">
+                    <div class="form-group">
+                        <label for="projectTitle">Título do Projeto</label>
+                        <input type="text" id="projectTitle" v-model="newProject.title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectCategory">Categoria</label>
+                        <select id="projectCategory" v-model="newProject.category" required>
+                            <option value="">Selecione...</option>
+                            <option value="Desenvolvimento Web">Desenvolvimento Web</option>
+                            <option value="Design">Design</option>
+                            <option value="Redação">Redação</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Fotografia">Fotografia</option>
+                            <option value="Vídeo">Vídeo</option>
+                            <option value="Música">Música</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectDescription">Descrição</label>
+                        <textarea id="projectDescription" v-model="newProject.description" 
+                                  rows="4" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="projectBudget">Orçamento (R$)</label>
+                            <input type="number" id="projectBudget" v-model="newProject.budget" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="projectDeadline">Prazo (dias)</label>
+                            <input type="number" id="projectDeadline" v-model="newProject.deadline" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" 
+                                @click="showCreateProjectModal = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Criar Projeto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Proposal Modal -->
+        <div class="modal" v-if="showProposalModal" @click.self="showProposalModal = false">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Enviar Proposta</h2>
+                    <button class="modal-close" @click="showProposalModal = false">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+                <form @submit.prevent="submitProposalConfirm" class="modal-body">
+                    <div class="form-group">
+                        <label for="proposalPrice">Sua Proposta (R$)</label>
+                        <input type="number" id="proposalPrice" v-model="newProposal.price" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proposalDeadline">Prazo de Entrega (dias)</label>
+                        <input type="number" id="proposalDeadline" v-model="newProposal.deadline" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proposalMessage">Mensagem</label>
+                        <textarea id="proposalMessage" v-model="newProposal.message" 
+                                  rows="4" required
+                                  placeholder="Descreva por que você é a melhor escolha..."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" 
+                                @click="showProposalModal = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Enviar Proposta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Review Modal -->
+        <div class="modal" v-if="showReviewModal" @click.self="showReviewModal = false">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Avaliar Projeto</h2>
+                    <button class="modal-close" @click="showReviewModal = false">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+                <form @submit.prevent="submitReview" class="modal-body">
+                    <div class="form-group">
+                        <label>Avaliação</label>
+                        <div class="rating-input">
+                            <i v-for="n in 5" :key="n" class="ph" 
+                               :class="n <= newReview.rating ? 'ph-star-fill' : 'ph-star'"
+                               @click="newReview.rating = n"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewComment">Comentário</label>
+                        <textarea id="reviewComment" v-model="newReview.comment" 
+                                  rows="4" required
+                                  placeholder="Conte sua experiência com este projeto..."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" 
+                                @click="showReviewModal = false">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Enviar Avaliação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- ============================================================
+             TOAST NOTIFICATIONS (Superpower)
+             ============================================================ -->
+        <div class="toast-container">
+            <div v-for="toast in toasts" :key="toast.id" 
+                 class="toast" :class="[toast.type, { show: toast.visible }]">
+                <i class="ph" :class="getToastIcon(toast.type)"></i>
+                <span>{{ toast.message }}</span>
+            </div>
+        </div>
+        
+        <!-- ============================================================
+             LOADING OVERLAY (Superpower)
+             ============================================================ -->
+        <div class="loading-overlay" v-if="isLoading">
+            <div class="spinner"></div>
+            <span>Carregando...</span>
+        </div>
+        
+    </div>
+    
+    <!-- Scripts da Aplicação -->
+    <script src="js/data/mockData.js"></script>
+    <script src="js/context/ThemeContext.js"></script>
+    <script src="js/context/UserContext.js"></script>
+    <script src="js/context/NotificationContext.js"></script>
+    <script src="js/composables/useProjects.js"></script>
+    <script src="js/composables/useProposals.js"></script>
+    <script src="js/composables/useMessages.js"></script>
+    <script src="js/composables/usePayments.js"></script>
+    <script src="js/composables/useReviews.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

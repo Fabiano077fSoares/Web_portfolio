@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Rede Social Minimalista - Interaja com feed de posts, curta, comente e siga usuários.">
+    <title>Rede Social Minimalista | Portfólio Hub</title>
+    <!-- Fontes do Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Fundo Animado e Moderno -->
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navegação Superior -->
+    <nav class="top-navbar">
+        <div class="container nav-container">
+            <a href="../../beginner_projects/landing_page/index.html" class="btn-back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5"></path>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+
+            <div class="brand">
+                <h1 class="brand-name">Minimal<span class="text-accent">Social</span></h1>
+            </div>
+
+            <button id="theme-toggle" class="btn-icon" aria-label="Alternar Tema Escuro/Claro">
+                <!-- Ícone de Sol e Lua gerenciado por CSS -->
+                <svg class="icon-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Estrutura Principal da Página -->
+    <main class="container main-layout">
+
+        <!-- Barra Lateral Esquerda: Perfil -->
+        <aside class="sidebar-left">
+            <div class="glass-card profile-card">
+                <div class="profile-header">
+                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=150&h=150&fit=crop"
+                        alt="Seu Perfil" class="profile-avatar large">
+                </div>
+                <div class="profile-info">
+                    <h2 class="profile-name">flj77Dev</h2>
+                    <p class="profile-handle">@flj77Dev</p>
+                    <p class="profile-bio">Apaixonado por tecnologia, UX/UI e criação de produtos digitais impactantes.
+                        🚀</p>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-box">
+                        <span class="stat-value">254</span>
+                        <span class="stat-label">Seguindo</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value">12.4K</span>
+                        <span class="stat-label">Seguidores</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sugestões de Seguidores -->
+            <div class="glass-card suggestions-card">
+                <h3 class="card-title">Sugestões para você</h3>
+                <div class="suggestions-list" id="suggestions-container">
+                    <!-- Gerado pelo JavaScript -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Feed Principal (Meio) -->
+        <section class="feed-section">
+
+            <!-- Criar Nova Postagem -->
+            <div class="glass-card compose-post">
+                <div class="compose-header">
+                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=150&h=150&fit=crop"
+                        alt="Seu Perfil" class="profile-avatar">
+                    <textarea id="post-input" placeholder="O que está acontecendo?" class="post-textarea"
+                        rows="2"></textarea>
+                </div>
+                <div class="compose-footer">
+                    <div class="compose-actions">
+                        <button class="action-btn" aria-label="Adicionar Imagem">🖼️</button>
+                        <button class="action-btn" aria-label="Adicionar Emoji">😊</button>
+                    </div>
+                    <button id="btn-post" class="btn-primary" disabled>Publicar</button>
+                </div>
+            </div>
+
+            <!-- Lista de Feed -->
+            <div id="posts-container" class="posts-feed">
+                <!-- Posts Gerados pelo JavaScript -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

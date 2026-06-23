@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blog Moderno com Sistema de Gerenciamento de Conteúdo (CMS).">
+    <title>Blog Moderno | Seu Portfólio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="brand">Blog<span class="brand-dot">.</span>CMS</a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="../../beginner_projects/landing_page/index.html">Portfólio</a></li>
+                <li><a href="admin.html" class="admin-btn">Admin Panel</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container animate-up">
+            <h1>Explorando o <span class="nav-links" style="display:contents; color:var(--accent-color)">Universo</span>
+                Web</h1>
+            <p>Pensamentos, tutoriais e novidades sobre tecnologia e desenvolvimento moderno.</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Posts Feed -->
+        <section class="posts-grid" id="posts-feed">
+            <!-- Posts will be injected here via JavaScript -->
+            <div class="loading">Carregando conteúdos incríveis...</div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding: 4rem 0; text-align: center; border-top: 1px solid var(--border-color); margin-top: 2rem;">
+        <div class="container">
+            <p style="color: var(--text-muted)">&copy; 2026 Blog CMS. Criado para o seu portfólio.</p>
+        </div>
+    </footer>
+
+    <!-- Core Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>

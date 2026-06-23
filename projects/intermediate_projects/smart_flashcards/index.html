@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFlash Cards — Memorização Inteligente</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- App Dashboard -->
+    <section id="dashboard" class="app-screen active">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <span>Smart<span>Flash</span></span>
+            </div>
+            <div class="header-actions">
+                <a href="../../beginner_projects/landing_page/index.html" class="nav-link">← Portfólio</a>
+                <button class="btn" id="theme-toggle" title="Alternar Tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <button class="btn btn-primary" id="open-editor-btn">
+                    <span>+</span> Criar Novo Tema
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <div class="hero-stats-overview">
+                <div class="stat-card glass">
+                    <span class="stat-label">Total de Flashcards</span>
+                    <span class="stat-value" id="total-cards-count">0</span>
+                </div>
+                <div class="stat-card glass" id="due-reviews-container">
+                    <span class="stat-label">Revisões Próximas</span>
+                    <span class="stat-value" id="due-reviews-count">0</span>
+                </div>
+            </div>
+
+            <div class="sections-header">
+                <h2>Meus Temas</h2>
+                <span class="deck-count" id="deck-count-text">0 Decks</span>
+            </div>
+
+            <div class="deck-grid" id="deck-grid">
+                <!-- Add Deck Placeholder -->
+                <article class="deck-card add-deck-btn" id="empty-deck-placeholder">
+                    <span>Clique em "+" para adicionar um tema</span>
+                </article>
+            </div>
+        </main>
+    </section>
+
+    <!-- Study Mode Screen -->
+    <section id="study-screen" class="app-screen glass">
+        <div class="study-container">
+            <header class="study-header">
+                <button class="btn-close" id="close-study-btn">&times;</button>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="study-progress"></div>
+                </div>
+                <span id="study-index">1 / 10</span>
+            </header>
+
+            <div class="study-content">
+                <!-- Modes will be injected here -->
+                <div id="study-area"></div>
+            </div>
+
+            <footer class="study-footer" id="study-controls">
+                <!-- Ratings will appear here after answering -->
+            </footer>
+        </div>
+    </section>
+
+    <!-- Editor Modal -->
+    <div id="editor-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <h2 id="modal-title">Novo Tema</h2>
+            <form id="deck-form">
+                <div class="form-group">
+                    <label for="deck-name">Nome do Tema</label>
+                    <input type="text" id="deck-name" placeholder="Ex: Anatomia Humana" required>
+                </div>
+
+                <div id="cards-editor-list">
+                    <!-- Card inputs injected here -->
+                </div>
+
+                <button type="button" class="btn" id="add-card-to-form">+ Adicionar Flashcard</button>
+
+                <div class="form-actions">
+                    <button type="button" id="cancel-editor" class="btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Tema</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-content glass" style="max-width: 400px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+            <h2 id="confirm-title" style="margin-bottom: 1rem;">Excluir Tema?</h2>
+            <p id="confirm-message" style="color: var(--text-dim); margin-bottom: 2rem;">Esta ação não pode ser
+                desfeita.</p>
+            <div class="form-actions">
+                <button type="button" id="confirm-cancel" class="btn">Cancelar</button>
+                <button type="button" id="confirm-ok" class="btn"
+                    style="background: var(--error); color: white;">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

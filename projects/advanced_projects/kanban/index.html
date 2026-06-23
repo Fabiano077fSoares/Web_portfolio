@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kanban Board - Gerenciador de projetos com drag-and-drop e múltiplos boards">
+    <title>KanbanFlow | Gerenciador de Projetos</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ===== CABEÇALHO PRINCIPAL ===== -->
+    <header class="app-header">
+        <div class="header-left">
+            <!-- Logo -->
+            <div class="app-logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="2" y="2" width="10" height="24" rx="3" fill="var(--accent-primary)" />
+                    <rect x="16" y="2" width="10" height="15" rx="3" fill="var(--accent-secondary)" />
+                </svg>
+                <span class="logo-text">KanbanFlow</span>
+            </div>
+
+            <!-- Seletor de boards -->
+            <div class="board-selector">
+                <button class="board-selector-btn" id="boardSelectorBtn" aria-haspopup="true"
+                    aria-expanded="false" aria-label="Selecionar board">
+                    <span id="currentBoardName">Meu Projeto</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+
+                <!-- Dropdown de boards -->
+                <div class="boards-dropdown" id="boardsDropdown" role="menu" aria-label="Lista de boards">
+                    <div class="dropdown-header">
+                        <span>Meus Boards</span>
+                    </div>
+                    <ul class="boards-list" id="boardsList" role="listbox"></ul>
+                    <div class="dropdown-footer">
+                        <button class="btn-add-board" id="addBoardBtn" aria-label="Criar novo board">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            Novo Board
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <!-- Botão de alternância de tema -->
+            <button class="btn-icon theme-toggle" id="themeToggle" title="Alternar tema" aria-label="Alternar entre tema claro e escuro">
+                <!-- Ícone lua (tema escuro ativo) -->
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <!-- Ícone sol (tema claro ativo) -->
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+            </button>
+
+            <!-- Botão voltar ao portfólio -->
+            <a href="../../beginner_projects/landing_page/index.html" class="btn-portfolio"
+                title="Voltar ao Portfólio" aria-label="Voltar ao Portfólio">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M5 12l7-7M5 12l7 7" />
+                </svg>
+                <span>Portfólio</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== BARRA DE FERRAMENTAS DO BOARD ===== -->
+    <div class="board-toolbar">
+        <div class="toolbar-left">
+            <!-- Nome editável do board -->
+            <h1 class="board-title" id="boardTitle" contenteditable="true" spellcheck="false"
+                aria-label="Nome do board (clique para editar)">Meu Projeto</h1>
+
+            <!-- Indicador de atividade -->
+            <div class="board-stats">
+                <span class="stat-badge" id="totalCards" aria-live="polite">0 cartões</span>
+            </div>
+        </div>
+
+        <div class="toolbar-right">
+            <!-- Filtro por prioridade -->
+            <div class="filter-group" role="group" aria-label="Filtrar por prioridade">
+                <button class="filter-btn active" data-filter="all" aria-pressed="true">Todos</button>
+                <button class="filter-btn" data-filter="alta" aria-pressed="false">Alta</button>
+                <button class="filter-btn" data-filter="media" aria-pressed="false">Média</button>
+                <button class="filter-btn" data-filter="baixa" aria-pressed="false">Baixa</button>
+            </div>
+
+            <!-- Busca -->
+            <div class="search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="search" id="searchInput" placeholder="Buscar cartões..." aria-label="Buscar cartões">
+            </div>
+
+            <!-- Botão adicionar coluna -->
+            <button class="btn-primary" id="addColumnBtn" aria-label="Adicionar nova coluna">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                Coluna
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ÁREA PRINCIPAL DO BOARD ===== -->
+    <main class="board-canvas" id="boardCanvas" role="main" aria-label="Board Kanban">
+        <!-- As colunas são geradas dinamicamente pelo JavaScript -->
+    </main>
+
+    <!-- ===== MODAL: CRIAR/EDITAR CARTÃO ===== -->
+    <div class="modal-overlay" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle"
+        aria-hidden="true">
+        <div class="modal" id="cardModalContent">
+            <div class="modal-header">
+                <h2 id="cardModalTitle">Novo Cartão</h2>
+                <button class="btn-icon modal-close" id="cardModalClose" aria-label="Fechar modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Título do cartão -->
+                <div class="form-group">
+                    <label for="cardTitle">Título <span class="required">*</span></label>
+                    <input type="text" id="cardTitle" placeholder="Ex: Implementar login com Google"
+                        maxlength="100" autocomplete="off">
+                </div>
+
+                <!-- Descrição -->
+                <div class="form-group">
+                    <label for="cardDescription">Descrição</label>
+                    <textarea id="cardDescription" placeholder="Adicione detalhes sobre esta tarefa..."
+                        rows="3" maxlength="500"></textarea>
+                    <span class="char-counter" id="descCounter">0/500</span>
+                </div>
+
+                <!-- Linha: Prioridade + Data de entrega -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cardPriority">Prioridade</label>
+                        <select id="cardPriority">
+                            <option value="baixa">🟢 Baixa</option>
+                            <option value="media" selected>🟡 Média</option>
+                            <option value="alta">🔴 Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cardDueDate">Prazo</label>
+                        <input type="date" id="cardDueDate">
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="form-group">
+                    <label>Tags</label>
+                    <div class="tags-input-area">
+                        <div class="tags-list" id="cardTagsList"></div>
+                        <input type="text" id="cardTagInput" placeholder="Adicionar tag... (Enter)" maxlength="20">
+                    </div>
+                </div>
+
+                <!-- Checklist -->
+                <div class="form-group">
+                    <label>Checklist</label>
+                    <div class="checklist-area">
+                        <div class="checklist-items" id="checklistItems"></div>
+                        <div class="checklist-add">
+                            <input type="text" id="checklistInput" placeholder="Novo item..." maxlength="100">
+                            <button class="btn-sm" id="addChecklistItem" aria-label="Adicionar item ao checklist">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cardModalCancel">Cancelar</button>
+                <button class="btn-primary" id="cardModalSave">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    Salvar Cartão
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: CRIAR/EDITAR COLUNA ===== -->
+    <div class="modal-overlay" id="columnModal" role="dialog" aria-modal="true"
+        aria-labelledby="columnModalTitle" aria-hidden="true">
+        <div class="modal modal-sm" id="columnModalContent">
+            <div class="modal-header">
+                <h2 id="columnModalTitle">Nova Coluna</h2>
+                <button class="btn-icon modal-close" id="columnModalClose" aria-label="Fechar modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="columnTitle">Nome da Coluna <span class="required">*</span></label>
+                    <input type="text" id="columnTitle" placeholder="Ex: Em Revisão" maxlength="30"
+                        autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Cor</label>
+                    <div class="color-picker" id="columnColorPicker" role="group" aria-label="Selecionar cor da coluna">
+                        <button class="color-swatch active" data-color="#6366f1" style="background:#6366f1"
+                            aria-label="Índigo" aria-pressed="true"></button>
+                        <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"
+                            aria-label="Roxo" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#06b6d4" style="background:#06b6d4"
+                            aria-label="Ciano" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#10b981" style="background:#10b981"
+                            aria-label="Verde" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"
+                            aria-label="Âmbar" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#ef4444" style="background:#ef4444"
+                            aria-label="Vermelho" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#ec4899" style="background:#ec4899"
+                            aria-label="Rosa" aria-pressed="false"></button>
+                        <button class="color-swatch" data-color="#64748b" style="background:#64748b"
+                            aria-label="Cinza" aria-pressed="false"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="columnModalCancel">Cancelar</button>
+                <button class="btn-primary" id="columnModalSave">Criar Coluna</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: CRIAR NOVO BOARD ===== -->
+    <div class="modal-overlay" id="boardModal" role="dialog" aria-modal="true"
+        aria-labelledby="boardModalTitle" aria-hidden="true">
+        <div class="modal modal-sm" id="boardModalContent">
+            <div class="modal-header">
+                <h2 id="boardModalTitle">Novo Board</h2>
+                <button class="btn-icon modal-close" id="boardModalClose" aria-label="Fechar modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="boardNameInput">Nome do Board <span class="required">*</span></label>
+                    <input type="text" id="boardNameInput" placeholder="Ex: Projeto Website" maxlength="40"
+                        autocomplete="off">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="boardModalCancel">Cancelar</button>
+                <button class="btn-primary" id="boardModalSave">Criar Board</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: VISUALIZAÇÃO DETALHADA DO CARTÃO ===== -->
+    <div class="modal-overlay" id="cardViewModal" role="dialog" aria-modal="true"
+        aria-labelledby="cardViewTitle" aria-hidden="true">
+        <div class="modal modal-lg" id="cardViewContent">
+            <div class="modal-header">
+                <h2 id="cardViewTitle" class="card-view-title-text"></h2>
+                <div class="modal-header-actions">
+                    <button class="btn-icon" id="cardViewEdit" title="Editar cartão" aria-label="Editar cartão">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </button>
+                    <button class="btn-icon modal-close" id="cardViewClose" aria-label="Fechar modal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="card-view-meta" id="cardViewMeta"></div>
+                <div class="card-view-description" id="cardViewDescription"></div>
+                <div class="card-view-tags" id="cardViewTags"></div>
+                <div class="card-view-checklist" id="cardViewChecklist"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== NOTIFICAÇÃO TOAST ===== -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Indicador de drag visual (fantasma) -->
+    <div class="drag-ghost" id="dragGhost" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lista de Tarefas moderna com histórico diário e armazenamento local">
+    <meta name="author" content="Desenvolvedor Web">
+    <title>Lista de Tarefas | Portfólio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="../landing_page/index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+            <h1 class="header-title">Lista de Tarefas</h1>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar - Calendar & History -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2>📅 Calendário</h2>
+                    <button class="sidebar-toggle-mobile" id="close-sidebar" aria-label="Fechar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Mini Calendar -->
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" id="prev-month" aria-label="Mês anterior">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+                        <span class="calendar-month" id="calendar-month">Fevereiro 2024</span>
+                        <button class="calendar-nav" id="next-month" aria-label="Próximo mês">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>Dom</span>
+                        <span>Seg</span>
+                        <span>Ter</span>
+                        <span>Qua</span>
+                        <span>Qui</span>
+                        <span>Sex</span>
+                        <span>Sáb</span>
+                    </div>
+                    <div class="calendar-days" id="calendar-days"></div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats">
+                    <h3>📊 Estatísticas</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-total">0</span>
+                            <span class="stat-label">Total</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-completed">0</span>
+                            <span class="stat-label">Concluídas</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-pending">0</span>
+                            <span class="stat-label">Pendentes</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-rate">0%</span>
+                            <span class="stat-label">Taxa</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Tasks Panel -->
+            <section class="tasks-panel">
+                <!-- Mobile Toggle -->
+                <button class="sidebar-toggle" id="open-sidebar" aria-label="Abrir calendário">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </button>
+
+                <!-- Date Display -->
+                <div class="date-display">
+                    <button class="date-nav" id="prev-day" aria-label="Dia anterior">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <div class="date-info">
+                        <span class="date-weekday" id="current-weekday">Segunda-feira</span>
+                        <h2 class="date-full" id="current-date">10 de Fevereiro de 2024</h2>
+                    </div>
+                    <button class="date-nav" id="next-day" aria-label="Próximo dia">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </button>
+                    <button class="today-btn" id="today-btn">Hoje</button>
+                </div>
+
+                <!-- Add Task Form -->
+                <form class="add-task-form" id="add-task-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="task-input" placeholder="Adicionar nova tarefa..." autocomplete="off"
+                            maxlength="200">
+                        <select id="task-priority" class="priority-select">
+                            <option value="low">🟢 Baixa</option>
+                            <option value="medium" selected>🟡 Média</option>
+                            <option value="high">🔴 Alta</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="add-btn" id="add-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Adicionar</span>
+                    </button>
+                </form>
+
+                <!-- Filters -->
+                <div class="task-filters">
+                    <button class="filter-btn active" data-filter="all">Todas</button>
+                    <button class="filter-btn" data-filter="pending">Pendentes</button>
+                    <button class="filter-btn" data-filter="completed">Concluídas</button>
+                </div>
+
+                <!-- Task List -->
+                <div class="task-list" id="task-list">
+                    <!-- Tasks will be rendered here -->
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state hidden" id="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <h3>Nenhuma tarefa</h3>
+                    <p>Adicione uma tarefa para começar!</p>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="bulk-actions hidden" id="bulk-actions">
+                    <button class="bulk-btn complete-all" id="complete-all">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Concluir Todas
+                    </button>
+                    <button class="bulk-btn delete-completed" id="delete-completed">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                        Limpar Concluídas
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Projeto do Portfólio • Lista de Tarefas com histórico diário</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal hidden" id="edit-modal">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Editar Tarefa</h3>
+                <button class="modal-close" id="modal-close" aria-label="Fechar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form class="modal-form" id="edit-form">
+                <input type="hidden" id="edit-task-id">
+                <div class="form-group">
+                    <label for="edit-task-text">Tarefa</label>
+                    <input type="text" id="edit-task-text" maxlength="200" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-task-priority">Prioridade</label>
+                    <select id="edit-task-priority" class="priority-select">
+                        <option value="low">🟢 Baixa</option>
+                        <option value="medium">🟡 Média</option>
+                        <option value="high">🔴 Alta</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="cancel-edit">Cancelar</button>
+                    <button type="submit" class="btn-save">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal hidden" id="delete-modal">
+        <div class="modal-overlay" id="delete-modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>🗑️ Excluir Tarefa</h3>
+            </div>
+            <p class="modal-text">Tem certeza que deseja excluir esta tarefa?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancel-delete">Cancelar</button>
+                <button type="button" class="btn-delete" id="confirm-delete">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toast-icon">✓</span>
+        <span class="toast-message" id="toast-message">Tarefa adicionada!</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

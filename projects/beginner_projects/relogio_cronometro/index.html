@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Relógio Digital, Cronômetro e Timer moderno e funcional para seu navegador">
+    <meta name="author" content="Desenvolvedor Web">
+    <title>Relógio & Cronômetro | Portfólio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="../landing_page/index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+            <h1 class="header-title">Time tools</h1>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="tool-card">
+                <div class="card-glow"></div>
+
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-btn active" data-tab="clock">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>Relógio</span>
+                    </button>
+                    <button class="tab-btn" data-tab="stopwatch">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path
+                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                        <span>Cronômetro</span>
+                    </button>
+                    <button class="tab-btn" data-tab="timer">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                            <circle cx="12" cy="12" r="10" />
+                        </svg>
+                        <span>Timer</span>
+                    </button>
+                </nav>
+
+                <!-- Tab Panels -->
+                <div class="tab-content">
+                    <!-- Clock Panel -->
+                    <div id="clock" class="tab-panel active">
+                        <div class="clock-display">
+                            <div id="clock-time" class="time-main">00:00:00</div>
+                            <div id="clock-date" class="date-display">Carregando data...</div>
+                        </div>
+                    </div>
+
+                    <!-- Stopwatch Panel -->
+                    <div id="stopwatch" class="tab-panel">
+                        <div class="stopwatch-display">
+                            <div id="stopwatch-time" class="time-main">00:00.00</div>
+                        </div>
+                        <div class="controls-grid">
+                            <button id="sw-start-pause" class="btn btn-primary btn-icon">
+                                <svg id="sw-play-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3" />
+                                </svg>
+                                <svg id="sw-pause-icon" class="hidden" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="6" y="4" width="4" height="16" />
+                                    <rect x="14" y="4" width="4" height="16" />
+                                </svg>
+                            </button>
+                            <button id="sw-lap" class="btn btn-secondary btn-icon" disabled>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path
+                                        d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                                </svg>
+                            </button>
+                            <button id="sw-reset" class="btn btn-secondary btn-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M23 4v6h-6M1 20v-6h6" />
+                                    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="laps-container">
+                            <ul id="laps-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Timer Panel -->
+                    <div id="timer" class="tab-panel">
+                        <div id="timer-setup" class="timer-setup">
+                            <div class="timer-inputs">
+                                <div class="input-group">
+                                    <input type="number" id="timer-h" min="0" max="23" value="00">
+                                    <span>H</span>
+                                </div>
+                                <div class="input-divider">:</div>
+                                <div class="input-group">
+                                    <input type="number" id="timer-m" min="0" max="59" value="00">
+                                    <span>M</span>
+                                </div>
+                                <div class="input-divider">:</div>
+                                <div class="input-group">
+                                    <input type="number" id="timer-s" min="0" max="59" value="00">
+                                    <span>S</span>
+                                </div>
+                            </div>
+                            <button id="timer-start" class="btn btn-primary btn-xl">Iniciar Timer</button>
+                        </div>
+                        <div id="timer-running" class="timer-running hidden">
+                            <div id="timer-display" class="time-main">00:00:00</div>
+                            <div class="controls-grid">
+                                <button id="timer-pause-resume" class="btn btn-primary btn-icon">
+                                    <svg id="timer-play-icon" class="hidden" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3" />
+                                    </svg>
+                                    <svg id="timer-pause-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <rect x="6" y="4" width="4" height="16" />
+                                        <rect x="14" y="4" width="4" height="16" />
+                                    </svg>
+                                </button>
+                                <button id="timer-cancel" class="btn btn-secondary btn-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Projeto de Portfólio • Precisão & Utilidade</p>
+        </footer>
+    </div>
+
+    <!-- Notification Sound (Optional/Hidden) -->
+    <audio id="timer-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"
+        preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

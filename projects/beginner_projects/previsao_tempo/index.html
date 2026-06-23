@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="App de Previsão do Tempo moderno e responsivo com Open-Meteo API.">
+    <title>Previsão do Tempo | Portfólio Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="bg-overlay"></div>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header / Back Link -->
+        <header class="header animate-fade-down">
+            <a href="../landing_page/index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+            <h1>Previsão do <span class="gradient-text">Tempo</span></h1>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section animate-fade-up">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input type="text" id="city-input" placeholder="Buscar cidade..." autocomplete="off">
+                    <button id="search-btn" class="btn-search">Buscar</button>
+                </div>
+                <button id="geo-btn" class="btn-geo" title="Usar minha localização">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a10 10 0 0 0-10 10c0 5.523 4.477 10 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 7v2M12 15v2M7 12h2M15 12h2" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Weather Display -->
+        <main class="weather-content" id="weather-display" style="display: none;">
+            <div class="main-card glass-card animate-zoom-in">
+                <div class="weather-status">
+                    <div id="weather-icon-container" class="weather-icon-large">
+                        <!-- Icon will be injected here -->
+                        🌤️
+                    </div>
+                    <div class="temp-container">
+                        <span id="current-temp" class="temp-value">--</span>
+                        <span class="temp-unit">°C</span>
+                    </div>
+                    <h2 id="city-name" class="city-name">--</h2>
+                    <p id="weather-description" class="weather-desc">--</p>
+                    <p id="current-date" class="current-date">--</p>
+                </div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <div class="detail-icon">🌡️</div>
+                        <div class="detail-info">
+                            <span class="detail-label">Sensaçāo</span>
+                            <span id="feels-like" class="detail-value">--°C</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">💧</div>
+                        <div class="detail-info">
+                            <span class="detail-label">Umidade</span>
+                            <span id="humidity" class="detail-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">💨</div>
+                        <div class="detail-info">
+                            <span class="detail-label">Vento</span>
+                            <span id="wind-speed" class="detail-value">-- km/h</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">☀️</div>
+                        <div class="detail-info">
+                            <span class="detail-label">Índice UV</span>
+                            <span id="uv-index" class="detail-value">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5-Day Forecast (Simplified) -->
+            <div class="forecast-section animate-fade-up delay-1">
+                <h3 class="forecast-title">Previsão para os próximos dias</h3>
+                <div id="forecast-container" class="forecast-grid">
+                    <!-- Forecast items will be injected here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading-container" style="display: flex;">
+            <div class="loader"></div>
+            <p>Carregando clima...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-message" class="error-container" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <p id="error-text">Cidade não encontrada. Tente novamente.</p>
+            <button onclick="location.reload()" class="btn-refresh">Tentar novamente</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

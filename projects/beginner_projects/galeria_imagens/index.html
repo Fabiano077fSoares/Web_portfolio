@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Galeria de Imagens moderna com filtros e lightbox.">
+    <title>Galeria de Imagens | Portfólio Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header animate-fade-down">
+            <a href="../landing_page/index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                <span>Voltar ao Portfólio</span>
+            </a>
+            <h1>Galeria de <span class="gradient-text">Imagens</span></h1>
+            <p class="subtitle">Encontre e filtre as melhores fotos de pets</p>
+        </header>
+
+        <!-- Filters Section -->
+        <section class="filters-section animate-fade-up">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="cat">Gatos</button>
+                <button class="filter-btn" data-filter="dog">Cães</button>
+                <button class="filter-btn" data-filter="kitten">Filhotes</button>
+                <button class="filter-btn" data-filter="adult">Adultos</button>
+            </div>
+        </section>
+
+        <!-- Carousel Container -->
+        <main class="gallery-container animate-zoom-in">
+            <div class="carousel-wrapper">
+                <button class="nav-btn prev-btn" id="prev-btn" aria-label="Anterior">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </button>
+
+                <div class="carousel-track-container">
+                    <div class="carousel-track" id="carousel-track">
+                        <!-- Gato Filhote 1 -->
+                        <article class="carousel-item" data-category="cat kitten">
+                            <div class="image-wrapper">
+                                <img src="img/kitten_cat_1_1770825737114.png" alt="Gatinho fofo 1" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Gato Filhote 2 -->
+                        <article class="carousel-item" data-category="cat kitten">
+                            <div class="image-wrapper">
+                                <img src="img/kitten_cat_2_1770825779461.png" alt="Gatinho fofo 2" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Gato Adulto 1 -->
+                        <article class="carousel-item" data-category="cat adult">
+                            <div class="image-wrapper">
+                                <img src="img/adult_cat_1_1770825793495.png" alt="Gato adulto elegante" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Cães (Using stable Unsplash placeholders since generation failed) -->
+                        <article class="carousel-item" data-category="dog kitten">
+                            <div class="image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Cachorro filhote 1" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="carousel-item" data-category="dog kitten">
+                            <div class="image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Cachorro filhote 2" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="carousel-item" data-category="dog adult">
+                            <div class="image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Cachorro adulto" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="carousel-item" data-category="cat adult">
+                            <div class="image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Gato adulto contemporâneo" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="carousel-item" data-category="dog adult">
+                            <div class="image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Cachorro adulto atento" loading="lazy">
+                                <div class="image-overlay">
+                                    <span class="view-btn">Ampliar</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <button class="nav-btn next-btn" id="next-btn" aria-label="Próximo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Indicators (dots) -->
+            <div class="carousel-indicators" id="carousel-indicators">
+                <!-- Dots will be generated via JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <button class="lightbox-prev" aria-label="Imagem anterior">&#10094;</button>
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="Imagem ampliada">
+        </div>
+        <button class="lightbox-next" aria-label="Próxima imagem">&#10095;</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistema ERP Simplificado — Gestão de estoque, vendas, clientes e relatórios" />
+  <title>ERP Gestão | Sistema Empresarial</title>
+
+  <!-- Fonte Inter via Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js para os gráficos do Dashboard e Relatórios -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Vue 3 via CDN (produção) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <!-- Estilos da aplicação -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <!-- ========================================================
+       Ponto de montagem do aplicativo Vue 3
+       ======================================================== -->
+  <div id="app">
+
+    <!-- ── Toast de notificação global ── -->
+    <transition name="toast">
+      <div v-if="toast.visivel" :class="['toast', `toast--${toast.tipo}`]">
+        <span class="toast__icone">{{ toast.tipo === 'sucesso' ? '✓' : toast.tipo === 'erro' ? '✕' : 'ℹ' }}</span>
+        <span class="toast__msg">{{ toast.mensagem }}</span>
+      </div>
+    </transition>
+
+    <!-- ── Modal de confirmação global ── -->
+    <transition name="fade">
+      <div v-if="modal.visivel" class="modal-overlay" @click.self="fecharModal">
+        <div class="modal">
+          <h3 class="modal__titulo">{{ modal.titulo }}</h3>
+          <p class="modal__texto">{{ modal.texto }}</p>
+          <div class="modal__acoes">
+            <button class="btn btn--outline" @click="fecharModal">Cancelar</button>
+            <button class="btn btn--perigo" @click="confirmarModal">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ── Sidebar lateral de navegação ── -->
+    <aside :class="['sidebar', { 'sidebar--aberta': sidebarAberta }]">
+      <!-- Logo / Marca -->
+      <div class="sidebar__logo">
+        <span class="sidebar__logo-icone">⬡</span>
+        <span class="sidebar__logo-texto">ERP<strong>Gestão</strong></span>
+      </div>
+
+      <!-- Links de navegação principal -->
+      <nav class="sidebar__nav">
+        <button
+          v-for="item in itensMenu"
+          :key="item.view"
+          :class="['sidebar__link', { 'sidebar__link--ativo': viewAtual === item.view }]"
+          @click="navegarPara(item.view)"
+        >
+          <span class="sidebar__link-icone" v-html="item.icone"></span>
+          <span class="sidebar__link-texto">{{ item.label }}</span>
+          <!-- Badge de alerta de estoque crítico no módulo Estoque -->
+          <span v-if="item.view === 'estoque' && qtdEstoqueCritico > 0" class="badge badge--perigo">
+            {{ qtdEstoqueCritico }}
+          </span>
+        </button>
+      </nav>
+
+      <!-- Rodapé da sidebar com versão -->
+      <div class="sidebar__rodape">
+        <span>v1.0.0</span>
+      </div>
+    </aside>
+
+    <!-- ── Overlay mobile para fechar sidebar ── -->
+    <div v-if="sidebarAberta" class="sidebar-overlay" @click="sidebarAberta = false"></div>
+
+    <!-- ── Área de conteúdo principal ── -->
+    <main class="conteudo-principal">
+
+      <!-- Header fixo no topo -->
+      <header class="header">
+        <!-- Botão hamburguer (mobile) -->
+        <button class="header__menu-btn" @click="sidebarAberta = !sidebarAberta" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        <!-- Título da página atual -->
+        <h1 class="header__titulo">{{ tituloAtual }}</h1>
+
+        <!-- Ações do header -->
+        <div class="header__acoes">
+          <!-- Botão Voltar ao Portfólio -->
+          <a
+            href="../../beginner_projects/landing_page/index.html"
+            class="btn btn--outline btn--sm"
+            title="Voltar ao Portfólio"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 5l-7 7 7 7"/>
+            </svg>
+            <span>Portfólio</span>
+          </a>
+
+          <!-- Toggle de tema claro/escuro -->
+          <button class="btn-tema" @click="alternarTema" :title="temaEscuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'">
+            <span v-if="temaEscuro">
+              <!-- Ícone sol (tema claro) -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+              </svg>
+            </span>
+            <span v-else>
+              <!-- Ícone lua (tema escuro) -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ══════════════════════════════════════════════
+           VIEW: DASHBOARD
+           ══════════════════════════════════════════════ -->
+      <section v-if="viewAtual === 'dashboard'" class="view">
+
+        <!-- Cards de KPIs -->
+        <div class="grid-kpi">
+          <div class="kpi-card kpi-card--verde">
+            <div class="kpi-card__icone">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Receita Total</span>
+              <span class="kpi-card__valor">{{ formatarMoeda(kpis.receitaTotal) }}</span>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-card--azul">
+            <div class="kpi-card__icone">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+            </div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Total de Vendas</span>
+              <span class="kpi-card__valor">{{ kpis.totalVendas }}</span>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-card--roxo">
+            <div class="kpi-card__icone">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Clientes Ativos</span>
+              <span class="kpi-card__valor">{{ kpis.totalClientes }}</span>
+            </div>
+          </div>
+
+          <div :class="['kpi-card', qtdEstoqueCritico > 0 ? 'kpi-card--vermelho' : 'kpi-card--cinza']">
+            <div class="kpi-card__icone">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              </svg>
+            </div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Estoque Crítico</span>
+              <span class="kpi-card__valor">{{ qtdEstoqueCritico }} iten{{ qtdEstoqueCritico !== 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos lado a lado -->
+        <div class="grid-graficos">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__titulo">Vendas — Últimos 6 meses</h2>
+            </div>
+            <div class="card__body">
+              <canvas id="graficoVendasMensais" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__titulo">Vendas por Categoria</h2>
+            </div>
+            <div class="card__body chart-doughnut-wrapper">
+              <canvas id="graficoCategoria" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Atividade recente -->
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__titulo">Últimas Vendas</h2>
+            <button class="btn btn--ghost btn--sm" @click="navegarPara('vendas')">Ver todas →</button>
+          </div>
+          <div class="card__body">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Cliente</th>
+                  <th>Data</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="venda in ultimasVendas" :key="venda.id">
+                  <td class="tabela__id">#{{ venda.id.toString().padStart(4, '0') }}</td>
+                  <td>{{ nomeCliente(venda.clienteId) }}</td>
+                  <td>{{ formatarData(venda.data) }}</td>
+                  <td>{{ formatarMoeda(venda.total) }}</td>
+                  <td><span :class="['badge-status', `badge-status--${venda.status}`]">{{ venda.status }}</span></td>
+                </tr>
+                <tr v-if="ultimasVendas.length === 0">
+                  <td colspan="5" class="tabela__vazio">Nenhuma venda registrada ainda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           VIEW: ESTOQUE
+           ══════════════════════════════════════════════ -->
+      <section v-if="viewAtual === 'estoque'" class="view">
+
+        <!-- Barra de ferramentas -->
+        <div class="toolbar">
+          <div class="toolbar__busca">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              v-model="filtros.estoque"
+              type="text"
+              placeholder="Buscar produto..."
+              class="campo-busca"
+            />
+          </div>
+          <div class="toolbar__acoes">
+            <select v-model="filtros.categoriaEstoque" class="campo-select">
+              <option value="">Todas as categorias</option>
+              <option v-for="cat in categorias" :key="cat" :value="cat">{{ cat }}</option>
+            </select>
+            <button class="btn btn--primario" @click="abrirFormProduto()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Novo Produto
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabela de produtos -->
+        <div class="card">
+          <div class="card__body p-0">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>Estoque</th>
+                  <th>Preço Compra</th>
+                  <th>Preço Venda</th>
+                  <th>Margem</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="produto in produtosFiltrados"
+                  :key="produto.id"
+                  :class="{ 'linha--alerta': produto.quantidade <= produto.estoqueMin }"
+                >
+                  <td>
+                    <div class="celula-produto">
+                      <span class="produto__nome">{{ produto.nome }}</span>
+                      <span v-if="produto.quantidade <= produto.estoqueMin" class="badge badge--perigo">crítico</span>
+                    </div>
+                  </td>
+                  <td><span class="badge badge--categoria">{{ produto.categoria }}</span></td>
+                  <td>{{ produto.quantidade }} un.</td>
+                  <td>{{ formatarMoeda(produto.precoCompra) }}</td>
+                  <td>{{ formatarMoeda(produto.precoVenda) }}</td>
+                  <td :class="margem(produto) > 0 ? 'texto--verde' : 'texto--vermelho'">
+                    {{ margem(produto).toFixed(1) }}%
+                  </td>
+                  <td>
+                    <div class="acoes-tabela">
+                      <button class="btn-icone btn-icone--editar" @click="abrirFormProduto(produto)" title="Editar">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                      </button>
+                      <button class="btn-icone btn-icone--excluir" @click="excluirProduto(produto)" title="Excluir">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                          <path d="M10 11v6"/><path d="M14 11v6"/>
+                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="produtosFiltrados.length === 0">
+                  <td colspan="7" class="tabela__vazio">Nenhum produto encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Modal de formulário de produto -->
+        <transition name="fade">
+          <div v-if="formProduto.visivel" class="modal-overlay" @click.self="fecharFormProduto">
+            <div class="modal modal--largo">
+              <h3 class="modal__titulo">{{ formProduto.editando ? 'Editar Produto' : 'Novo Produto' }}</h3>
+              <form @submit.prevent="salvarProduto" class="form">
+                <div class="form__linha">
+                  <div class="form__grupo">
+                    <label class="form__label">Nome do Produto *</label>
+                    <input v-model="formProduto.dados.nome" type="text" class="form__campo" required placeholder="Ex: Notebook Dell Inspiron" />
+                  </div>
+                  <div class="form__grupo">
+                    <label class="form__label">Categoria *</label>
+                    <input v-model="formProduto.dados.categoria" type="text" class="form__campo" required placeholder="Ex: Eletrônicos" list="lista-categorias" />
+                    <datalist id="lista-categorias">
+                      <option v-for="cat in categorias" :key="cat" :value="cat" />
+                    </datalist>
+                  </div>
+                </div>
+                <div class="form__linha">
+                  <div class="form__grupo">
+                    <label class="form__label">Quantidade em Estoque *</label>
+                    <input v-model.number="formProduto.dados.quantidade" type="number" class="form__campo" required min="0" />
+                  </div>
+                  <div class="form__grupo">
+                    <label class="form__label">Estoque Mínimo *</label>
+                    <input v-model.number="formProduto.dados.estoqueMin" type="number" class="form__campo" required min="0" />
+                  </div>
+                </div>
+                <div class="form__linha">
+                  <div class="form__grupo">
+                    <label class="form__label">Preço de Compra (R$) *</label>
+                    <input v-model.number="formProduto.dados.precoCompra" type="number" class="form__campo" required min="0" step="0.01" />
+                  </div>
+                  <div class="form__grupo">
+                    <label class="form__label">Preço de Venda (R$) *</label>
+                    <input v-model.number="formProduto.dados.precoVenda" type="number" class="form__campo" required min="0" step="0.01" />
+                  </div>
+                </div>
+                <div class="form__acoes">
+                  <button type="button" class="btn btn--outline" @click="fecharFormProduto">Cancelar</button>
+                  <button type="submit" class="btn btn--primario">
+                    {{ formProduto.editando ? 'Salvar Alterações' : 'Adicionar Produto' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </transition>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           VIEW: VENDAS
+           ══════════════════════════════════════════════ -->
+      <section v-if="viewAtual === 'vendas'" class="view">
+
+        <!-- Abas: Nova Venda / Histórico -->
+        <div class="abas">
+          <button :class="['aba', { 'aba--ativa': abaVendas === 'nova' }]" @click="abaVendas = 'nova'">
+            Nova Venda
+          </button>
+          <button :class="['aba', { 'aba--ativa': abaVendas === 'historico' }]" @click="abaVendas = 'historico'">
+            Histórico ({{ vendas.length }})
+          </button>
+        </div>
+
+        <!-- ── Aba: Nova Venda ── -->
+        <div v-if="abaVendas === 'nova'" class="grid-vendas">
+
+          <!-- Painel esquerdo: selecionar cliente e itens -->
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__titulo">Detalhes da Venda</h2>
+            </div>
+            <div class="card__body">
+              <!-- Seletor de cliente -->
+              <div class="form__grupo">
+                <label class="form__label">Cliente *</label>
+                <select v-model="novaVenda.clienteId" class="form__campo">
+                  <option value="">Selecione um cliente</option>
+                  <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.nome }}</option>
+                </select>
+              </div>
+
+              <!-- Adicionar item -->
+              <div class="separador">Adicionar Produto</div>
+              <div class="form__linha">
+                <div class="form__grupo form__grupo--flex">
+                  <label class="form__label">Produto</label>
+                  <select v-model="itemTemp.produtoId" class="form__campo" @change="preencherPrecoItem">
+                    <option value="">Selecione...</option>
+                    <option
+                      v-for="p in produtos"
+                      :key="p.id"
+                      :value="p.id"
+                      :disabled="p.quantidade === 0"
+                    >{{ p.nome }} ({{ p.quantidade }} em estoque)</option>
+                  </select>
+                </div>
+                <div class="form__grupo form__grupo--sm">
+                  <label class="form__label">Qtd.</label>
+                  <input v-model.number="itemTemp.quantidade" type="number" class="form__campo" min="1" />
+                </div>
+                <div class="form__grupo form__grupo--sm">
+                  <label class="form__label">Preço (R$)</label>
+                  <input v-model.number="itemTemp.preco" type="number" class="form__campo" min="0" step="0.01" />
+                </div>
+              </div>
+              <button class="btn btn--secundario btn--bloco" @click="adicionarItemVenda">+ Adicionar Item</button>
+
+              <!-- Lista de itens adicionados -->
+              <div v-if="novaVenda.itens.length > 0" class="itens-venda">
+                <div class="separador">Itens da Venda</div>
+                <div v-for="(item, idx) in novaVenda.itens" :key="idx" class="item-venda">
+                  <span class="item-venda__nome">{{ nomeProduto(item.produtoId) }}</span>
+                  <span class="item-venda__qtd">{{ item.quantidade }}x</span>
+                  <span class="item-venda__preco">{{ formatarMoeda(item.preco) }}</span>
+                  <span class="item-venda__subtotal">{{ formatarMoeda(item.quantidade * item.preco) }}</span>
+                  <button class="btn-icone btn-icone--excluir" @click="removerItemVenda(idx)">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel direito: resumo e finalização -->
+          <div class="card card--resumo">
+            <div class="card__header">
+              <h2 class="card__titulo">Resumo</h2>
+            </div>
+            <div class="card__body">
+              <div class="resumo-linha">
+                <span>Itens</span>
+                <span>{{ novaVenda.itens.length }}</span>
+              </div>
+              <div class="resumo-linha">
+                <span>Subtotal</span>
+                <span>{{ formatarMoeda(totalNovaVenda) }}</span>
+              </div>
+              <div class="resumo-linha resumo-linha--total">
+                <span>Total</span>
+                <span>{{ formatarMoeda(totalNovaVenda) }}</span>
+              </div>
+              <div class="form__grupo">
+                <label class="form__label">Status</label>
+                <select v-model="novaVenda.status" class="form__campo">
+                  <option value="concluída">Concluída</option>
+                  <option value="pendente">Pendente</option>
+                </select>
+              </div>
+              <button
+                class="btn btn--primario btn--bloco"
+                @click="finalizarVenda"
+                :disabled="!novaVenda.clienteId || novaVenda.itens.length === 0"
+              >
+                Finalizar Venda
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Aba: Histórico de Vendas ── -->
+        <div v-if="abaVendas === 'historico'">
+          <div class="toolbar">
+            <div class="toolbar__busca">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input v-model="filtros.venda" type="text" placeholder="Buscar cliente..." class="campo-busca" />
+            </div>
+            <select v-model="filtros.statusVenda" class="campo-select">
+              <option value="">Todos os status</option>
+              <option value="concluída">Concluída</option>
+              <option value="pendente">Pendente</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card__body p-0">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Data</th>
+                    <th>Itens</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="venda in vendasFiltradas" :key="venda.id">
+                    <td class="tabela__id">#{{ venda.id.toString().padStart(4, '0') }}</td>
+                    <td>{{ nomeCliente(venda.clienteId) }}</td>
+                    <td>{{ formatarData(venda.data) }}</td>
+                    <td>{{ venda.itens.length }} item(s)</td>
+                    <td>{{ formatarMoeda(venda.total) }}</td>
+                    <td><span :class="['badge-status', `badge-status--${venda.status}`]">{{ venda.status }}</span></td>
+                    <td>
+                      <div class="acoes-tabela">
+                        <button class="btn-icone btn-icone--excluir" @click="cancelarVenda(venda)" title="Cancelar venda">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="vendasFiltradas.length === 0">
+                    <td colspan="7" class="tabela__vazio">Nenhuma venda encontrada.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           VIEW: CLIENTES
+           ══════════════════════════════════════════════ -->
+      <section v-if="viewAtual === 'clientes'" class="view">
+
+        <div class="toolbar">
+          <div class="toolbar__busca">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input v-model="filtros.cliente" type="text" placeholder="Buscar cliente..." class="campo-busca" />
+          </div>
+          <button class="btn btn--primario" @click="abrirFormCliente()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Novo Cliente
+          </button>
+        </div>
+
+        <!-- Cards de clientes -->
+        <div class="grid-clientes">
+          <div v-for="cliente in clientesFiltrados" :key="cliente.id" class="card-cliente">
+            <div class="card-cliente__avatar">{{ iniciaisNome(cliente.nome) }}</div>
+            <div class="card-cliente__info">
+              <h3 class="card-cliente__nome">{{ cliente.nome }}</h3>
+              <p class="card-cliente__dado">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                {{ cliente.email }}
+              </p>
+              <p class="card-cliente__dado">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.35 2 2 0 0 1 3.59 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                {{ cliente.telefone }}
+              </p>
+              <p class="card-cliente__dado">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                {{ cliente.cidade }}
+              </p>
+            </div>
+            <div class="card-cliente__stats">
+              <div class="stat">
+                <span class="stat__valor">{{ totalComprasCliente(cliente.id) }}</span>
+                <span class="stat__label">Compras</span>
+              </div>
+              <div class="stat">
+                <span class="stat__valor">{{ formatarMoeda(receitaCliente(cliente.id)) }}</span>
+                <span class="stat__label">Gasto Total</span>
+              </div>
+            </div>
+            <div class="card-cliente__acoes">
+              <button class="btn-icone btn-icone--editar" @click="abrirFormCliente(cliente)" title="Editar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button class="btn-icone btn-icone--excluir" @click="excluirCliente(cliente)" title="Excluir">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6"/><path d="M14 11v6"/>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div v-if="clientesFiltrados.length === 0" class="tabela__vazio">
+            Nenhum cliente encontrado.
+          </div>
+        </div>
+
+        <!-- Modal de formulário de cliente -->
+        <transition name="fade">
+          <div v-if="formCliente.visivel" class="modal-overlay" @click.self="fecharFormCliente">
+            <div class="modal modal--largo">
+              <h3 class="modal__titulo">{{ formCliente.editando ? 'Editar Cliente' : 'Novo Cliente' }}</h3>
+              <form @submit.prevent="salvarCliente" class="form">
+                <div class="form__linha">
+                  <div class="form__grupo">
+                    <label class="form__label">Nome Completo *</label>
+                    <input v-model="formCliente.dados.nome" type="text" class="form__campo" required />
+                  </div>
+                  <div class="form__grupo">
+                    <label class="form__label">E-mail *</label>
+                    <input v-model="formCliente.dados.email" type="email" class="form__campo" required />
+                  </div>
+                </div>
+                <div class="form__linha">
+                  <div class="form__grupo">
+                    <label class="form__label">Telefone</label>
+                    <input v-model="formCliente.dados.telefone" type="text" class="form__campo" placeholder="(11) 99999-9999" />
+                  </div>
+                  <div class="form__grupo">
+                    <label class="form__label">Cidade</label>
+                    <input v-model="formCliente.dados.cidade" type="text" class="form__campo" />
+                  </div>
+                </div>
+                <div class="form__acoes">
+                  <button type="button" class="btn btn--outline" @click="fecharFormCliente">Cancelar</button>
+                  <button type="submit" class="btn btn--primario">
+                    {{ formCliente.editando ? 'Salvar Alterações' : 'Cadastrar Cliente' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </transition>
+      </section>
+
+      <!-- ══════════════════════════════════════════════
+           VIEW: RELATÓRIOS
+           ══════════════════════════════════════════════ -->
+      <section v-if="viewAtual === 'relatorios'" class="view">
+
+        <!-- Cards de resumo rápido -->
+        <div class="grid-kpi">
+          <div class="kpi-card kpi-card--verde">
+            <div class="kpi-card__icone">💰</div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Receita (mês atual)</span>
+              <span class="kpi-card__valor">{{ formatarMoeda(receitaMesAtual) }}</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-card--azul">
+            <div class="kpi-card__icone">📦</div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Produtos em estoque</span>
+              <span class="kpi-card__valor">{{ totalProdutos }}</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-card--roxo">
+            <div class="kpi-card__icone">🏆</div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Ticket Médio</span>
+              <span class="kpi-card__valor">{{ formatarMoeda(ticketMedio) }}</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-card--amarelo">
+            <div class="kpi-card__icone">📈</div>
+            <div class="kpi-card__info">
+              <span class="kpi-card__label">Vendas Concluídas</span>
+              <span class="kpi-card__valor">{{ vendasConcluidas }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos de relatórios -->
+        <div class="grid-graficos">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__titulo">Faturamento Mensal</h2>
+            </div>
+            <div class="card__body">
+              <canvas id="graficoFaturamento" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__titulo">Produtos Mais Vendidos</h2>
+            </div>
+            <div class="card__body">
+              <canvas id="graficoProdutos" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela de top clientes -->
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__titulo">Top Clientes por Faturamento</h2>
+          </div>
+          <div class="card__body p-0">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Posição</th>
+                  <th>Cliente</th>
+                  <th>Total de Compras</th>
+                  <th>Valor Total</th>
+                  <th>Representatividade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, idx) in topClientes" :key="item.id">
+                  <td>
+                    <span :class="['posicao', `posicao--${idx + 1}`]">{{ idx + 1 }}º</span>
+                  </td>
+                  <td>{{ item.nome }}</td>
+                  <td>{{ item.compras }}</td>
+                  <td>{{ formatarMoeda(item.total) }}</td>
+                  <td>
+                    <div class="barra-progresso">
+                      <div class="barra-progresso__fill" :style="{ width: item.pct + '%' }"></div>
+                      <span class="barra-progresso__label">{{ item.pct.toFixed(1) }}%</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="topClientes.length === 0">
+                  <td colspan="5" class="tabela__vazio">Sem dados de vendas ainda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- fim #app -->
+
+  <!-- Camada de dados (localStorage) -->
+  <script src="js/data.js"></script>
+  <!-- Lógica Vue 3 da aplicação -->
+  <script src="js/app.js"></script>
+</body>
+</html>

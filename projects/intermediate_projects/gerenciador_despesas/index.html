@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Pro - Gerenciador de Despesas</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">💰</div>
+                <span>Finanças Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="dashboard">
+                    <i class="ph ph-chart-pie-slice nav-icon"></i> Dashboard
+                </li>
+                <li class="nav-item" data-tab="transactions">
+                    <i class="ph ph-arrows-left-right nav-icon"></i> Transações
+                </li>
+                <li class="nav-item" id="theme-toggle">
+                    <i class="ph ph-sun nav-icon" id="theme-icon"></i> <span>Aparência</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="../../beginner_projects/landing_page/index.html" class="btn-back">← Voltar ao Portfólio</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1>Painel Financeiro</h1>
+                <div class="header-actions">
+                    <div class="filter-group">
+                        <select id="month-filter" class="filter-select">
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+                    <div class="date-display" id="current-date">-- de --, ----</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card balance">
+                        <span class="stat-label">Saldo Atual</span>
+                        <h2 class="stat-value" id="total-balance">R$ 0,00</h2>
+                    </div>
+                    <div class="stat-card income">
+                        <span class="stat-label">Receitas</span>
+                        <h2 class="stat-value" id="total-income">R$ 0,00</h2>
+                    </div>
+                    <div class="stat-card expenses">
+                        <span class="stat-label">Despesas</span>
+                        <h2 class="stat-value" id="total-expenses">R$ 0,00</h2>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-container glass">
+                        <div class="chart-header">
+                            <h3>Gastos por Categoria</h3>
+                            <div id="chart-total" class="chart-total-label">Total: R$ 0,00</div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="categoryChart"></canvas>
+                            <div id="chart-empty" class="chart-placeholder hidden">
+                                <i class="ph ph-chart-pie"></i>
+                                <p>Sem despesas para este período</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Tab -->
+            <section id="transactions" class="tab-content">
+                <div class="transaction-manager">
+                    <div class="form-container glass">
+                        <h3>Nova Transação</h3>
+                        <form id="transaction-form">
+                            <div class="form-group">
+                                <label for="desc">Descrição</label>
+                                <input type="text" id="desc" placeholder="Ex: Aluguel, Supermercado" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="amount">Valor (R$)</label>
+                                    <input type="text" id="amount" inputmode="decimal" placeholder="0,00 ou 1.000,00"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="type">Tipo</label>
+                                    <select id="type">
+                                        <option value="expense">Despesa</option>
+                                        <option value="income">Receita</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Categoria</label>
+                                <select id="category">
+                                    <option value="Alimentação">Alimentação</option>
+                                    <option value="Transporte">Transporte</option>
+                                    <option value="Moradia">Moradia</option>
+                                    <option value="Lazer">Lazer</option>
+                                    <option value="Saúde">Saúde</option>
+                                    <option value="Educação">Educação</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-submit">Adicionar Transação</button>
+                        </form>
+                    </div>
+
+                    <div class="list-container glass">
+                        <div class="list-header">
+                            <h3>Histórico Recente</h3>
+                            <div class="list-actions">
+                                <div class="download-dropdown">
+                                    <button class="btn-icon" id="download-toggle" title="Exportar Dados">
+                                        <i class="ph ph-download-simple"></i>
+                                    </button>
+                                    <div class="download-menu hidden" id="download-menu">
+                                        <button class="download-option" id="download-pdf">
+                                            <i class="ph ph-file-pdf"></i> Exportar PDF
+                                        </button>
+                                        <button class="download-option" id="download-txt">
+                                            <i class="ph ph-file-text"></i> Exportar TXT
+                                        </button>
+                                    </div>
+                                </div>
+                                <button class="btn-clear" id="clear-all">Limpar Tudo</button>
+                            </div>
+                        </div>
+                        <ul id="transaction-list" class="transaction-list">
+                            <!-- Items added dynamically -->
+                            <li class="empty-msg">
+                                <i class="ph ph-receipt"></i>
+                                <p>Nenhuma transação registrada.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="confirm-modal hidden">
+        <div class="confirm-modal-overlay"></div>
+        <div class="confirm-modal-box">
+            <p id="confirm-modal-msg">Tem certeza?</p>
+            <div class="confirm-modal-actions">
+                <button id="confirm-cancel" class="confirm-btn cancel">Cancelar</button>
+                <button id="confirm-ok" class="confirm-btn ok">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Result Modal -->
+    <div id="export-modal" class="export-modal hidden">
+        <div class="export-modal-overlay"></div>
+        <div class="export-modal-box">
+            <h3 id="export-modal-title">Relatório Gerado</h3>
+
+            <div id="export-modal-instructions" class="export-modal-instructions">
+                <!-- Data specific instructions injected by JS -->
+            </div>
+
+            <div class="export-modal-content">
+                <pre id="export-preview"></pre>
+                <iframe id="export-pdf-preview" class="hidden"></iframe>
+            </div>
+
+            <div class="export-modal-actions">
+                <button id="export-copy" class="export-btn copy">
+                    <i class="ph ph-copy"></i> Copiar Texto
+                </button>
+                <button id="export-close" class="export-btn close">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification system -->
+    <div id="notification" class="notification"></div>
+
+    <script src="jspdf.umd.min.js"></script>
+    <script src="script.js?v=1.1"></script>
+</body>
+
+</html>

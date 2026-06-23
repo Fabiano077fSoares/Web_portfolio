@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="SoundWave — Player de música inspirado no Spotify com playlists, busca e controles de reprodução.">
+    <title>SoundWave — Player de Música</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ============================================ -->
+    <!-- SIDEBAR — NAVEGAÇÃO E PLAYLISTS              -->
+    <!-- ============================================ -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Logo e Menu -->
+        <div class="sidebar-top">
+            <div class="sidebar-logo">
+                <span class="logo-icon">🎵</span>
+                <span class="logo-text">Sound<span>Wave</span></span>
+            </div>
+
+            <!-- Navegação Principal -->
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="home" id="nav-home">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12.5 3.247a1 1 0 00-1 0L4 7.577V20h4.5v-6a1 1 0 011-1h5a1 1 0 011 1v6H20V7.577l-7.5-4.33z" />
+                    </svg>
+                    <span>Início</span>
+                </button>
+                <button class="nav-item" data-view="search" id="nav-search">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 101.414-1.414l-4.344-4.344a9.157 9.157 0 002.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.28c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z" />
+                    </svg>
+                    <span>Buscar</span>
+                </button>
+                <button class="nav-item" data-view="library" id="nav-library">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 6h2v12H3zm4-1h2v14H7zm4 1h2v12h-2zm4-1h2v14h-2zm4 1h2v12h-2z" />
+                    </svg>
+                    <span>Biblioteca</span>
+                </button>
+                <button class="nav-item" data-view="favorites" id="nav-favorites">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                    <span>Favoritos</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Lista de Playlists -->
+        <div class="sidebar-playlists">
+            <div class="playlists-header">
+                <h3>Suas Playlists</h3>
+            </div>
+            <ul class="playlist-list" id="playlist-list">
+                <!-- Playlists injetadas via JS -->
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ============================================ -->
+    <!-- OVERLAY DO SIDEBAR (MOBILE)                  -->
+    <!-- ============================================ -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ============================================ -->
+    <!-- ÁREA PRINCIPAL — CONTEÚDO DINÂMICO           -->
+    <!-- ============================================ -->
+    <main class="main-content" id="main-content">
+
+        <!-- Header -->
+        <header class="main-header" id="main-header">
+            <div class="header-left">
+                <button class="btn-icon sidebar-toggle" id="sidebar-toggle" title="Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12h18M3 6h18M3 18h18" />
+                    </svg>
+                </button>
+                <!-- Campo de busca (visível na view de busca) -->
+                <div class="search-container hidden" id="search-container">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 101.414-1.414l-4.344-4.344a9.157 9.157 0 002.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.28c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z" />
+                    </svg>
+                    <input type="text" id="search-input" placeholder="O que você quer ouvir?" autocomplete="off">
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" id="theme-toggle" title="Alternar Tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <a href="../../beginner_projects/landing_page/index.html" class="btn-portfolio"
+                    title="Voltar ao Portfólio">
+                    ← Portfólio
+                </a>
+            </div>
+        </header>
+
+        <!-- Conteúdo Dinâmico -->
+        <section class="content-area" id="content-area">
+            <!-- Renderizado via JavaScript -->
+        </section>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- PLAYER FIXO — CONTROLES DE REPRODUÇÃO        -->
+    <!-- ============================================ -->
+    <footer class="player-bar" id="player-bar">
+
+        <!-- Info da Faixa Atual -->
+        <div class="player-track-info">
+            <div class="track-cover" id="track-cover">
+                <span class="track-cover-placeholder">🎵</span>
+            </div>
+            <div class="track-details">
+                <span class="track-title" id="track-title">Nenhuma música</span>
+                <span class="track-artist" id="track-artist">Selecione uma faixa</span>
+            </div>
+            <button class="btn-icon btn-like" id="btn-like" title="Curtir">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Controles Centrais -->
+        <div class="player-controls">
+            <div class="controls-buttons">
+                <button class="btn-icon btn-control" id="btn-shuffle" title="Aleatório">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M13.151 5.013l-.451.542a3 3 0 00.41 4.226l.149.116.149-.116a3 3 0 00.528-4.083l-.785-.685zm7.466-.378l-3.35-1.607a.75.75 0 00-.65 1.352l1.488.715H16.5a4.5 4.5 0 00-3.536 1.72l-1.182 1.498-1.182-1.497A4.5 4.5 0 007.064 5.1H3.75a.75.75 0 000 1.5h3.314a3 3 0 012.357 1.147l1.441 1.826-1.44 1.826A3 3 0 017.063 12.6H3.75a.75.75 0 000 1.5h3.314a4.5 4.5 0 003.536-1.72l1.182-1.498 1.182 1.497a4.5 4.5 0 003.536 1.72h1.605l-1.488.716a.75.75 0 00.65 1.352l3.35-1.608a.75.75 0 000-1.352l-3.35-1.607a.75.75 0 00-.65 1.352l1.488.715H16.5a3 3 0 01-2.357-1.147L12.702 10.7l1.44-1.826A3 3 0 0116.5 7.625h1.605l-1.488.716a.75.75 0 10.65 1.352l3.35-1.608a.75.75 0 000-1.352z" />
+                    </svg>
+                </button>
+                <button class="btn-icon btn-control" id="btn-prev" title="Anterior">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M6 3a1 1 0 011 1v7.27l8.45-5.15a1 1 0 011.55.83v10.1a1 1 0 01-1.55.83L7 12.73V20a1 1 0 11-2 0V4a1 1 0 011-1z" />
+                    </svg>
+                </button>
+                <button class="btn-play" id="btn-play" title="Reproduzir">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" id="play-icon">
+                        <path d="M8 5.14v14.72a1 1 0 001.5.86l11-7.36a1 1 0 000-1.72l-11-7.36A1 1 0 008 5.14z" />
+                    </svg>
+                </button>
+                <button class="btn-icon btn-control" id="btn-next" title="Próxima">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M18 3a1 1 0 00-1 1v7.27L8.55 6.12A1 1 0 007 6.95v10.1a1 1 0 001.55.83L17 12.73V20a1 1 0 102 0V4a1 1 0 00-1-1z" />
+                    </svg>
+                </button>
+                <button class="btn-icon btn-control" id="btn-repeat" title="Repetir">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M17 2l4 4-4 4V7H7a3 3 0 00-3 3v1a1 1 0 01-2 0v-1a5 5 0 015-5h10V2zM7 22l-4-4 4-4v3h10a3 3 0 003-3v-1a1 1 0 112 0v1a5 5 0 01-5 5H7v3z" />
+                    </svg>
+                </button>
+            </div>
+            <div class="progress-container">
+                <span class="time-current" id="time-current">0:00</span>
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress-filled" id="progress-filled"></div>
+                    <div class="progress-handle" id="progress-handle"></div>
+                </div>
+                <span class="time-total" id="time-total">0:00</span>
+            </div>
+        </div>
+
+        <!-- Volume e Extras -->
+        <div class="player-extras">
+            <button class="btn-icon" id="btn-queue" title="Fila de reprodução">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h12v2H3zm17-2v5a1 1 0 01-2 0v-3h-3a1 1 0 010-2h5z" />
+                </svg>
+            </button>
+            <div class="volume-container">
+                <button class="btn-icon" id="btn-volume" title="Volume">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="volume-icon">
+                        <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+                <div class="volume-bar" id="volume-bar">
+                    <div class="volume-filled" id="volume-filled"></div>
+                    <div class="volume-handle" id="volume-handle"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Elemento de áudio oculto -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

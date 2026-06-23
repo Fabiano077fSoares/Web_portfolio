@@ -1,0 +1,1230 @@
+/* ================================================================
+   ERP Gestão — Folha de Estilos Principal
+   Organização:
+     1. Variáveis de Tema (dark / light)
+     2. Reset & Base
+     3. Layout (sidebar + conteúdo principal)
+     4. Header
+     5. Componentes: Cards, KPI, Tabelas, Formulários
+     6. Módulos específicos (Vendas, Clientes, Relatórios)
+     7. Utilitários e badges
+     8. Animações e transições
+     9. Responsividade (mobile-first)
+   ================================================================ */
+
+/* ── 1. VARIÁVEIS DE TEMA ─────────────────────────────────────── */
+
+/* Tema escuro (padrão) */
+[data-theme="dark"] {
+  --bg-app:        #0d0f14;
+  --bg-sidebar:    #111318;
+  --bg-card:       #161920;
+  --bg-card-hover: #1c2028;
+  --bg-input:      #1e2229;
+  --bg-table-alt:  #13161c;
+  --bg-overlay:    rgba(0, 0, 0, 0.65);
+
+  --border:        #252930;
+  --border-focus:  #6366f1;
+
+  --text-primario:    #e8eaf0;
+  --text-secundario:  #8b8fa8;
+  --text-terciario:   #555a6e;
+  --text-invertido:   #ffffff;
+
+  --cor-primaria:     #6366f1;
+  --cor-primaria-hover: #4f52d0;
+  --cor-secundaria:   #8b5cf6;
+  --cor-verde:        #22c55e;
+  --cor-vermelho:     #ef4444;
+  --cor-amarelo:      #f59e0b;
+  --cor-azul:         #3b82f6;
+
+  --sombra-card:   0 4px 24px rgba(0, 0, 0, 0.4);
+  --sombra-modal:  0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Tema claro */
+[data-theme="light"] {
+  --bg-app:        #f0f2f8;
+  --bg-sidebar:    #ffffff;
+  --bg-card:       #ffffff;
+  --bg-card-hover: #f7f8fc;
+  --bg-input:      #f3f4f9;
+  --bg-table-alt:  #f8f9fd;
+  --bg-overlay:    rgba(0, 0, 0, 0.35);
+
+  --border:        #e2e4ef;
+  --border-focus:  #6366f1;
+
+  --text-primario:    #1a1d2e;
+  --text-secundario:  #5c6282;
+  --text-terciario:   #9ea3bc;
+  --text-invertido:   #ffffff;
+
+  --cor-primaria:     #6366f1;
+  --cor-primaria-hover: #4f52d0;
+  --cor-secundaria:   #8b5cf6;
+  --cor-verde:        #16a34a;
+  --cor-vermelho:     #dc2626;
+  --cor-amarelo:      #d97706;
+  --cor-azul:         #2563eb;
+
+  --sombra-card:   0 2px 16px rgba(99, 102, 241, 0.08);
+  --sombra-modal:  0 16px 48px rgba(99, 102, 241, 0.15);
+}
+
+/* ── 2. RESET & BASE ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primario);
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: none;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+/* ── 3. LAYOUT ────────────────────────────────────────────────── */
+#app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar fixa lateral */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+/* Logo da sidebar */
+.sidebar__logo {
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar__logo-icone {
+  font-size: 1.5rem;
+  color: var(--cor-primaria);
+  filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+}
+
+.sidebar__logo-texto {
+  font-size: 1.1rem;
+  color: var(--text-primario);
+  letter-spacing: -0.02em;
+}
+
+.sidebar__logo-texto strong {
+  color: var(--cor-primaria);
+}
+
+/* Navegação da sidebar */
+.sidebar__nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar__link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.875rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secundario);
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+
+.sidebar__link:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primario);
+}
+
+.sidebar__link--ativo {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--cor-primaria);
+}
+
+.sidebar__link-icone {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.sidebar__link-texto {
+  flex: 1;
+}
+
+/* Rodapé da sidebar */
+.sidebar__rodape {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-terciario);
+}
+
+/* Overlay escuro (mobile) para fechar a sidebar */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 199;
+  display: none;
+}
+
+/* Área de conteúdo principal (à direita da sidebar) */
+.conteudo-principal {
+  margin-left: 240px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── 4. HEADER ────────────────────────────────────────────────── */
+.header {
+  height: 64px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: background-color 0.3s ease;
+}
+
+/* Botão hamburguer (só aparece no mobile) */
+.header__menu-btn {
+  display: none;
+  color: var(--text-secundario);
+  padding: 0.375rem;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.header__menu-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primario);
+}
+
+.header__titulo {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primario);
+}
+
+.header__acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* Botão de alternar tema */
+.btn-tema {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secundario);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-tema:hover {
+  background: var(--bg-card-hover);
+  color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+
+/* ── 5. COMPONENTES GERAIS ────────────────────────────────────── */
+
+/* View (container de cada módulo) */
+.view {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+/* Card padrão */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+  transition: background-color 0.3s ease;
+}
+
+.card__header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primario);
+}
+
+.card__body {
+  padding: 1.25rem;
+}
+
+.card__body.p-0 {
+  padding: 0;
+}
+
+/* Grid de KPIs */
+.grid-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+/* Card de KPI */
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--sombra-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.kpi-card__icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.kpi-card--verde  .kpi-card__icone { background: rgba(34, 197, 94, 0.15);  color: var(--cor-verde); }
+.kpi-card--azul   .kpi-card__icone { background: rgba(59, 130, 246, 0.15); color: var(--cor-azul); }
+.kpi-card--roxo   .kpi-card__icone { background: rgba(139, 92, 246, 0.15); color: var(--cor-secundaria); }
+.kpi-card--vermelho .kpi-card__icone { background: rgba(239, 68, 68, 0.15); color: var(--cor-vermelho); }
+.kpi-card--cinza  .kpi-card__icone { background: var(--bg-input); color: var(--text-secundario); }
+.kpi-card--amarelo .kpi-card__icone { background: rgba(245, 158, 11, 0.15); color: var(--cor-amarelo); }
+
+.kpi-card__label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secundario);
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-card__valor {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primario);
+  line-height: 1.2;
+}
+
+/* Grid de gráficos (2 colunas) */
+.grid-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.chart-doughnut-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Tabela */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabela thead th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tabela tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+
+.tabela tbody tr:last-child {
+  border-bottom: none;
+}
+
+.tabela tbody tr:hover {
+  background: var(--bg-table-alt);
+}
+
+.tabela tbody td {
+  padding: 0.75rem 1rem;
+  color: var(--text-primario);
+}
+
+.tabela__id {
+  font-size: 0.8rem;
+  color: var(--text-secundario);
+  font-weight: 600;
+}
+
+.tabela__vazio {
+  text-align: center;
+  color: var(--text-terciario);
+  padding: 3rem !important;
+  font-size: 0.9rem;
+}
+
+/* Linha de alerta (estoque crítico) */
+.linha--alerta {
+  background: rgba(239, 68, 68, 0.04) !important;
+}
+
+/* Barra de ferramentas */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.toolbar__busca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 0.875rem;
+  flex: 1;
+  min-width: 200px;
+  color: var(--text-secundario);
+}
+
+.toolbar__acoes {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.campo-busca {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.65rem 0;
+  font-size: 0.875rem;
+  color: var(--text-primario);
+  outline: none;
+}
+
+.campo-busca::placeholder {
+  color: var(--text-terciario);
+}
+
+.campo-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--text-primario);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.campo-select:focus {
+  border-color: var(--border-focus);
+}
+
+/* Formulários */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form__linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.form__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form__grupo--flex {
+  flex: 2;
+}
+
+.form__grupo--sm {
+  flex: 1;
+  min-width: 100px;
+}
+
+.form__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secundario);
+}
+
+.form__campo {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--text-primario);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+
+.form__campo:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.form__campo::placeholder {
+  color: var(--text-terciario);
+}
+
+.form__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+/* Separador de seção em formulário */
+.separador {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.75rem 0 0.25rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--sombra-modal);
+}
+
+.modal--largo {
+  max-width: 680px;
+}
+
+.modal__titulo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primario);
+  margin-bottom: 0.5rem;
+}
+
+.modal__texto {
+  font-size: 0.9rem;
+  color: var(--text-secundario);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.modal__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* ── Botões ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.125rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.1s;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primario {
+  background: var(--cor-primaria);
+  color: var(--text-invertido);
+}
+
+.btn--primario:hover:not(:disabled) {
+  background: var(--cor-primaria-hover);
+}
+
+.btn--secundario {
+  background: var(--bg-input);
+  color: var(--text-primario);
+  border: 1px solid var(--border);
+}
+
+.btn--secundario:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--text-primario);
+  border: 1px solid var(--border);
+}
+
+.btn--outline:hover {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
+  background: rgba(99, 102, 241, 0.06);
+}
+
+.btn--perigo {
+  background: var(--cor-vermelho);
+  color: var(--text-invertido);
+}
+
+.btn--perigo:hover {
+  background: #c53030;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--cor-primaria);
+}
+
+.btn--ghost:hover {
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.btn--sm {
+  padding: 0.45rem 0.875rem;
+  font-size: 0.8125rem;
+  border-radius: 8px;
+}
+
+.btn--bloco {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+/* Botões de ícone (editar/excluir na tabela) */
+.btn-icone {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-icone--editar {
+  color: var(--cor-azul);
+}
+
+.btn-icone--editar:hover {
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.btn-icone--excluir {
+  color: var(--cor-vermelho);
+}
+
+.btn-icone--excluir:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.acoes-tabela {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge--perigo {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--cor-vermelho);
+}
+
+.badge--categoria {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--cor-primaria);
+  font-size: 0.72rem;
+}
+
+/* Badge de status nas tabelas */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-status--concluída {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--cor-verde);
+}
+
+.badge-status--pendente {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--cor-amarelo);
+}
+
+.badge-status--cancelada {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--cor-vermelho);
+}
+
+/* ── Toast de notificação ── */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  max-width: 380px;
+}
+
+.toast--sucesso {
+  background: var(--cor-verde);
+  color: #fff;
+}
+
+.toast--erro {
+  background: var(--cor-vermelho);
+  color: #fff;
+}
+
+.toast--info {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.toast__icone {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ── 6. MÓDULOS ESPECÍFICOS ───────────────────────────────────── */
+
+/* Abas */
+.abas {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.3rem;
+  width: fit-content;
+}
+
+.aba {
+  padding: 0.5rem 1.25rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secundario);
+  transition: background 0.15s, color 0.15s;
+}
+
+.aba:hover {
+  color: var(--text-primario);
+}
+
+.aba--ativa {
+  background: var(--cor-primaria);
+  color: var(--text-invertido);
+}
+
+/* Grid de Vendas (nova venda) */
+.grid-vendas {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.card--resumo {
+  position: sticky;
+  top: 80px;
+}
+
+/* Itens de uma venda */
+.itens-venda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-venda {
+  display: grid;
+  grid-template-columns: 1fr 40px 80px 90px 30px;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-input);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.item-venda__nome { color: var(--text-primario); font-weight: 500; }
+.item-venda__qtd  { color: var(--text-secundario); text-align: center; }
+.item-venda__preco { color: var(--text-secundario); text-align: right; }
+.item-venda__subtotal { color: var(--cor-primaria); font-weight: 600; text-align: right; }
+
+/* Resumo da venda */
+.resumo-linha {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--text-secundario);
+}
+
+.resumo-linha:last-of-type { border-bottom: none; }
+
+.resumo-linha--total {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primario);
+  padding-bottom: 1rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border) !important;
+}
+
+/* Grid de Clientes */
+.grid-clientes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card-cliente {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  box-shadow: var(--sombra-card);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-cliente:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+}
+
+.card-cliente__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.card-cliente__nome {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primario);
+}
+
+.card-cliente__dado {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.825rem;
+  color: var(--text-secundario);
+}
+
+.card-cliente__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.stat__valor {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primario);
+}
+
+.stat__label {
+  font-size: 0.72rem;
+  color: var(--text-terciario);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card-cliente__acoes {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* Célula de produto (nome + badge) */
+.celula-produto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.produto__nome {
+  font-weight: 500;
+}
+
+/* Posições no ranking */
+.posicao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.posicao--1 { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.posicao--2 { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+.posicao--3 { background: rgba(180, 83, 9, 0.15); color: #b45309; }
+
+/* Barra de progresso (relatórios) */
+.barra-progresso {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 20px;
+  position: relative;
+  overflow: visible;
+  width: 100%;
+}
+
+.barra-progresso__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria));
+  border-radius: 20px;
+  min-width: 4px;
+  transition: width 0.6s ease;
+}
+
+.barra-progresso__label {
+  font-size: 0.75rem;
+  color: var(--text-secundario);
+  white-space: nowrap;
+  margin-left: 0.25rem;
+}
+
+/* ── 7. UTILITÁRIOS ───────────────────────────────────────────── */
+.texto--verde    { color: var(--cor-verde); }
+.texto--vermelho { color: var(--cor-vermelho); }
+
+/* ── 8. ANIMAÇÕES E TRANSIÇÕES ────────────────────────────────── */
+
+/* Transição do toast */
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toast-enter-from {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+}
+
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+}
+
+/* Transição do modal / overlay */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active .modal,
+.fade-leave-active .modal {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fade-enter-from .modal {
+  transform: translateY(-12px) scale(0.97);
+}
+
+/* ── 9. RESPONSIVIDADE ────────────────────────────────────────── */
+
+/* Tablet (até 1024px) */
+@media (max-width: 1024px) {
+  .grid-vendas {
+    grid-template-columns: 1fr;
+  }
+
+  .card--resumo {
+    position: static;
+  }
+
+  .grid-graficos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile (até 768px) */
+@media (max-width: 768px) {
+  /* Sidebar se torna um drawer deslizante */
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar--aberta {
+    transform: translateX(0);
+    box-shadow: 8px 0 32px rgba(0,0,0,0.4);
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  /* Conteúdo principal ocupa toda a largura */
+  .conteudo-principal {
+    margin-left: 0;
+  }
+
+  /* Mostra o botão hamburguer */
+  .header__menu-btn {
+    display: flex;
+  }
+
+  .header {
+    padding: 0 1rem;
+  }
+
+  /* Oculta texto "Portfólio" no btn pequeno */
+  .header__acoes .btn--outline span {
+    display: none;
+  }
+
+  /* View com padding menor */
+  .view {
+    padding: 1rem;
+  }
+
+  /* KPIs em 2 colunas */
+  .grid-kpi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Toolbar empilhada */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar__busca {
+    width: 100%;
+  }
+
+  .toolbar__acoes {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Tabelas com scroll horizontal */
+  .card__body.p-0 {
+    overflow-x: auto;
+  }
+
+  .tabela {
+    min-width: 520px;
+  }
+
+  /* Itens de venda simplificados */
+  .item-venda {
+    grid-template-columns: 1fr 36px 70px 28px;
+  }
+
+  .item-venda__preco { display: none; }
+
+  /* Clientes em 1 coluna */
+  .grid-clientes {
+    grid-template-columns: 1fr;
+  }
+
+  /* Formulário em 1 coluna */
+  .form__linha {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* KPIs em 1 coluna no mobile pequeno */
+@media (max-width: 480px) {
+  .grid-kpi {
+    grid-template-columns: 1fr;
+  }
+
+  .abas {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .aba {
+    flex: 1;
+    text-align: center;
+  }
+}

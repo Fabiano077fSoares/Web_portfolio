@@ -1,0 +1,1256 @@
+/* ============================================================
+   VIDEOFLOW — ESTILOS PRINCIPAIS
+   Seções:
+   1.  Variáveis CSS e Temas
+   2.  Reset e Base
+   3.  Estrutura de Telas
+   4.  Lobby — Header
+   5.  Lobby — Preview de Câmera
+   6.  Lobby — Formulário
+   7.  Tela de Chamada — Header
+   8.  Tela de Chamada — Vídeos
+   9.  Tela de Chamada — Controles
+   10. Painel de Chat
+   11. Tela de Encerramento
+   12. Componentes Compartilhados
+   13. Toast / Notificações
+   14. Animações
+   15. Responsivo
+   ============================================================ */
+
+/* ============================================================
+   1. VARIÁVEIS CSS — TEMAS
+   ============================================================ */
+:root,
+[data-theme="dark"] {
+    /* Fundos */
+    --bg-primary:      #080c14;
+    --bg-secondary:    #0f1520;
+    --bg-tertiary:     #151d2e;
+    --bg-card:         #111827;
+    --bg-hover:        #1a2540;
+    --bg-glass:        rgba(15, 21, 32, 0.85);
+    --bg-overlay:      rgba(0, 0, 0, 0.7);
+
+    /* Texto */
+    --text-primary:    #e8edf8;
+    --text-secondary:  #7b8ea8;
+    --text-muted:      #3d5070;
+    --text-on-accent:  #ffffff;
+
+    /* Bordas */
+    --border-primary:  #1a2540;
+    --border-light:    #0f1a2e;
+
+    /* Acentos */
+    --accent-primary:  #6366f1;
+    --accent-secondary:#8b5cf6;
+    --accent-hover:    #4f52d4;
+
+    /* Estados */
+    --danger:          #ef4444;
+    --danger-bg:       rgba(239,68,68,0.15);
+    --success:         #10b981;
+    --success-bg:      rgba(16,185,129,0.12);
+    --warning:         #f59e0b;
+
+    /* Sombras */
+    --shadow-sm:       0 1px 4px rgba(0,0,0,0.5);
+    --shadow-md:       0 4px 20px rgba(0,0,0,0.6);
+    --shadow-lg:       0 8px 40px rgba(0,0,0,0.7);
+    --shadow-glow:     0 0 24px rgba(99,102,241,0.25);
+
+    /* Scrollbar */
+    --scrollbar-track: #0f1520;
+    --scrollbar-thumb: #1a2540;
+
+    /* Transições */
+    --t:     0.2s ease;
+    --t-slow:0.35s ease;
+
+    /* Raios */
+    --r-sm:  6px;
+    --r-md:  12px;
+    --r-lg:  18px;
+    --r-xl:  24px;
+}
+
+[data-theme="light"] {
+    --bg-primary:      #f0f4ff;
+    --bg-secondary:    #ffffff;
+    --bg-tertiary:     #f5f7fe;
+    --bg-card:         #ffffff;
+    --bg-hover:        #eef1fb;
+    --bg-glass:        rgba(255, 255, 255, 0.88);
+    --bg-overlay:      rgba(0, 0, 0, 0.5);
+
+    --text-primary:    #111827;
+    --text-secondary:  #4b5563;
+    --text-muted:      #9ca3af;
+    --text-on-accent:  #ffffff;
+
+    --border-primary:  #e0e7ff;
+    --border-light:    #f0f2ff;
+
+    --accent-primary:  #6366f1;
+    --accent-secondary:#8b5cf6;
+    --accent-hover:    #4f52d4;
+
+    --danger:          #ef4444;
+    --danger-bg:       rgba(239,68,68,0.1);
+    --success:         #059669;
+    --success-bg:      rgba(5,150,105,0.1);
+    --warning:         #d97706;
+
+    --shadow-sm:       0 1px 4px rgba(0,0,0,0.08);
+    --shadow-md:       0 4px 20px rgba(0,0,0,0.1);
+    --shadow-lg:       0 8px 40px rgba(0,0,0,0.14);
+    --shadow-glow:     0 0 24px rgba(99,102,241,0.2);
+
+    --scrollbar-track: #f0f4ff;
+    --scrollbar-thumb: #c7d2fe;
+}
+
+/* ============================================================
+   2. RESET E BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow: hidden; /* telas trocam via JS */
+    transition: background var(--t-slow), color var(--t-slow);
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--r-sm); }
+
+input, textarea, button, select { font-family: inherit; }
+
+/* ============================================================
+   3. ESTRUTURA DE TELAS
+   ============================================================ */
+.screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary);
+    transition: background var(--t-slow);
+    overflow: hidden;
+}
+
+.screen.hidden { display: none; }
+
+/* ============================================================
+   4. LOBBY — HEADER
+   ============================================================ */
+.lobby-header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    transition: background var(--t-slow), border-color var(--t-slow);
+}
+
+.lobby-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--text-primary);
+}
+
+.lobby-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Botão ícone genérico */
+.btn-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-md);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--t);
+}
+.btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.btn-icon-sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-sm);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--t);
+}
+.btn-icon-sm:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* Toggle tema */
+.theme-toggle .icon-sun  { display: none; }
+.theme-toggle .icon-moon { display: block; }
+[data-theme="light"] .theme-toggle .icon-sun  { display: block; }
+[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+/* Botão portfólio */
+.btn-portfolio {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-md);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all var(--t);
+}
+.btn-portfolio:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ============================================================
+   5. LOBBY — ÁREA PRINCIPAL
+   ============================================================ */
+.lobby-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: 40px;
+    padding: 40px 60px;
+    overflow-y: auto;
+}
+
+/* ---- Painel de preview ---- */
+.lobby-preview-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
+}
+
+.preview-video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 2px solid var(--border-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.preview-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* espelhar */
+    display: block;
+}
+
+/* Overlay quando câmera está desligada */
+.preview-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    transition: opacity var(--t);
+}
+
+.preview-overlay.hidden { opacity: 0; pointer-events: none; }
+
+.preview-no-cam {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+}
+
+/* Controles da preview */
+.preview-controls {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 6px 10px;
+}
+
+.preview-ctrl-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--t);
+}
+.preview-ctrl-btn:hover { background: rgba(255,255,255,0.22); }
+.preview-ctrl-btn:not(.active) {
+    background: var(--danger);
+}
+
+/* Estado dos ícones mic/cam no preview */
+.preview-ctrl-btn .icon-mic-off,
+.preview-ctrl-btn .icon-cam-off { display: none; }
+.preview-ctrl-btn:not(.active) .icon-mic-on,
+.preview-ctrl-btn:not(.active) .icon-cam-on { display: none; }
+.preview-ctrl-btn:not(.active) .icon-mic-off,
+.preview-ctrl-btn:not(.active) .icon-cam-off { display: block; }
+
+/* Status de permissão */
+.permission-status {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    height: 20px;
+}
+
+.permission-requesting,
+.permission-granted,
+.permission-denied {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.permission-requesting { color: var(--text-muted); }
+.permission-granted    { color: var(--success); }
+.permission-denied     { color: var(--warning); }
+
+.spinner-sm {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--border-primary);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* ---- Formulário de sala ---- */
+.lobby-form-panel {
+    width: 100%;
+    max-width: 420px;
+}
+
+.lobby-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-xl);
+    padding: 36px 32px;
+    box-shadow: var(--shadow-md);
+    transition: background var(--t-slow), border-color var(--t-slow);
+}
+
+.lobby-card-header {
+    margin-bottom: 28px;
+}
+
+.lobby-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+}
+
+.lobby-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Grupos de formulário */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+}
+
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-md);
+    padding: 0 12px;
+    transition: border-color var(--t), box-shadow var(--t);
+}
+
+.input-wrap:focus-within {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.input-wrap > svg {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.input-wrap input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    padding: 11px 0;
+}
+.input-wrap input::placeholder { color: var(--text-muted); }
+
+/* Botão gerar código */
+.btn-generate-code {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--r-sm);
+    transition: color var(--t), background var(--t);
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+.btn-generate-code:hover {
+    color: var(--accent-primary);
+    background: rgba(99,102,241,0.1);
+}
+
+/* Botões de ação do lobby */
+.lobby-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+}
+
+.btn-full { width: 100%; justify-content: center; }
+
+/* Banner informativo */
+.info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(99,102,241,0.08);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: var(--r-md);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.info-banner svg { color: var(--accent-primary); flex-shrink: 0; margin-top: 2px; }
+.info-banner strong { color: var(--text-primary); }
+
+/* ============================================================
+   6. BOTÕES PRIMÁRIO / SECUNDÁRIO (globais)
+   ============================================================ */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    border: none;
+    border-radius: var(--r-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--t);
+    white-space: nowrap;
+}
+.btn-primary:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 2px 12px rgba(99,102,241,0.4);
+    transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-md);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--t);
+    white-space: nowrap;
+}
+.btn-secondary:hover { background: var(--border-primary); }
+
+/* ============================================================
+   7. TELA DE CHAMADA — HEADER
+   ============================================================ */
+.call-header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-primary);
+    flex-shrink: 0;
+    transition: background var(--t-slow);
+}
+
+.call-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.call-logo-sm { display: flex; align-items: center; }
+
+.call-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.call-room-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.call-timer {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+}
+
+.call-header-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Badge de status de conexão */
+.connection-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    transition: all var(--t-slow);
+}
+
+.connection-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background var(--t-slow);
+}
+
+.connection-badge.status-waiting .connection-dot  { background: var(--warning); animation: pulse-dot 1.5s ease infinite; }
+.connection-badge.status-connecting .connection-dot { background: var(--warning); animation: pulse-dot 0.8s ease infinite; }
+.connection-badge.status-connected .connection-dot  { background: var(--success); }
+.connection-badge.status-ended .connection-dot      { background: var(--danger); }
+
+.connection-label { color: var(--text-secondary); }
+
+.call-header-right { display: flex; gap: 8px; align-items: center; }
+
+/* ============================================================
+   8. TELA DE CHAMADA — VÍDEOS
+   ============================================================ */
+.call-main {
+    flex: 1;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+}
+
+/* Vídeo local (próprio usuário) - ocupa toda a tela */
+.video-local-main {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.video-local-main video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+}
+
+/* PiP — vídeo remoto no canto superior esquerdo */
+.video-remote-pip {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 200px;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.15);
+    box-shadow: var(--shadow-lg);
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow var(--t), transform var(--t);
+    z-index: 25;
+    background: #000;
+}
+
+.video-remote-pip:hover {
+    box-shadow: var(--shadow-lg), 0 0 0 2px var(--accent-primary);
+    transform: scale(1.02);
+}
+
+.video-remote-pip:active { cursor: grabbing; }
+
+.video-remote-pip video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+}
+
+/* Quando não há vídeo remoto, mostra o vídeo local como principal */
+.video-remote-pip.no-remote .video-remote-pip video {
+    display: none;
+}
+
+.video-remote-pip.no-remote .remote-waiting {
+    display: flex;
+}
+
+/* Estado de espera — antes de conectar */
+.remote-waiting {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--bg-card);
+    transition: opacity var(--t-slow);
+}
+
+.remote-waiting.hidden { opacity: 0; pointer-events: none; }
+
+.waiting-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    border: 3px solid var(--border-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 1;
+}
+
+.waiting-pulse {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    animation: wait-pulse 2s ease-out infinite;
+    opacity: 0;
+}
+
+.waiting-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.waiting-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.825rem;
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    padding: 8px 16px;
+    border-radius: 20px;
+}
+
+.room-code-display {
+    color: var(--accent-primary);
+    font-size: 0.825rem;
+    background: rgba(99,102,241,0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: monospace;
+    letter-spacing: 0.05em;
+}
+
+/* Nome do participante remoto */
+.remote-name-tag {
+    position: absolute;
+    bottom: 80px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    opacity: 0;
+    transition: opacity var(--t-slow);
+}
+
+.remote-name-tag.visible { opacity: 1; }
+
+.local-name-tag {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(0,0,0,0.55);
+    padding: 2px 7px;
+    border-radius: 10px;
+}
+
+/* ============================================================
+   9. TELA DE CHAMADA — CONTROLES
+   ============================================================ */
+.call-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px 20px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-primary);
+    transition: background var(--t-slow);
+}
+
+/* Botão de controle individual */
+.ctrl-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 18px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--t);
+    min-width: 72px;
+}
+
+.ctrl-btn:hover {
+    background: var(--bg-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.ctrl-btn:not(.active):not(.ctrl-end) {
+    background: var(--danger-bg);
+    border-color: rgba(239,68,68,0.25);
+    color: var(--danger);
+}
+
+.ctrl-btn.active:not(.ctrl-end) {
+    background: var(--bg-tertiary);
+    border-color: var(--border-primary);
+    color: var(--text-primary);
+}
+
+/* Botão de encerrar chamada */
+.ctrl-end {
+    background: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: #fff !important;
+    padding: 10px 24px;
+}
+.ctrl-end:hover {
+    background: #dc2626 !important;
+    transform: translateY(-2px);
+}
+
+.ctrl-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+/* Ícones ON/OFF dos controles */
+.ctrl-btn .icon-off { display: none; }
+.ctrl-btn:not(.active):not(.ctrl-end) .icon-on  { display: none; }
+.ctrl-btn:not(.active):not(.ctrl-end) .icon-off { display: flex; }
+
+/* Compartilhamento de tela ativo */
+.ctrl-btn.sharing-active {
+    background: rgba(16,185,129,0.15) !important;
+    border-color: rgba(16,185,129,0.3) !important;
+    color: var(--success) !important;
+}
+
+.ctrl-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Badge de mensagens não lidas */
+.chat-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 16px;
+    height: 16px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+}
+.chat-badge.hidden { display: none; }
+
+/* ============================================================
+   10. PAINEL DE CHAT
+   ============================================================ */
+.chat-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 320px;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border-primary);
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+    transform: translateX(100%);
+    transition: transform var(--t-slow), background var(--t-slow);
+    box-shadow: var(--shadow-lg);
+}
+
+.chat-panel.open {
+    transform: translateX(0);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-primary);
+    flex-shrink: 0;
+}
+
+.chat-header h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Estado vazio do chat */
+.chat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.chat-empty svg { opacity: 0.4; }
+.chat-empty p { font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); }
+.chat-empty span { font-size: 0.8rem; }
+
+/* Mensagem individual */
+.chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 90%;
+    animation: msg-in 0.2s ease;
+}
+
+.chat-message.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.chat-message.theirs {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.msg-sender {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+.msg-bubble {
+    padding: 8px 12px;
+    border-radius: var(--r-md);
+    font-size: 0.865rem;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.chat-message.mine .msg-bubble {
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    border-bottom-right-radius: 4px;
+}
+
+.chat-message.theirs .msg-bubble {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-bottom-left-radius: 4px;
+}
+
+.msg-time {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+/* Sistema de mensagens (entrou/saiu) */
+.chat-system {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    padding: 4px 0;
+}
+
+/* Input do chat */
+.chat-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-primary);
+    flex-shrink: 0;
+}
+
+.chat-input-area input {
+    flex: 1;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-md);
+    padding: 9px 12px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color var(--t), box-shadow var(--t);
+}
+
+.chat-input-area input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.chat-input-area input::placeholder { color: var(--text-muted); }
+
+.btn-send {
+    width: 38px;
+    height: 38px;
+    background: var(--accent-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background var(--t), transform var(--t);
+}
+.btn-send:hover { background: var(--accent-hover); transform: scale(1.05); }
+
+/* ============================================================
+   11. TELA DE ENCERRAMENTO
+   ============================================================ */
+.ended-container {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 40px 24px;
+    max-width: 380px;
+}
+
+.ended-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--danger-bg);
+    border: 2px solid rgba(239,68,68,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--danger);
+}
+
+.ended-container h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.ended-container p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.ended-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+#screenEnded {
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================================
+   12. TOAST / NOTIFICAÇÕES
+   ============================================================ */
+.toast-container {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    pointer-events: auto;
+    white-space: nowrap;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.hide { transform: translateY(20px); opacity: 0; }
+
+.toast.toast-success { border-left: 3px solid var(--success); }
+.toast.toast-error   { border-left: 3px solid var(--danger); }
+.toast.toast-info    { border-left: 3px solid var(--accent-primary); }
+.toast.toast-warning { border-left: 3px solid var(--warning); }
+
+/* ============================================================
+   13. UTILITÁRIOS
+   ============================================================ */
+.hidden { display: none !important; }
+
+/* ============================================================
+   14. ANIMAÇÕES
+   ============================================================ */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+@keyframes wait-pulse {
+    0%   { transform: scale(0.95); opacity: 0.6; }
+    100% { transform: scale(1.8);  opacity: 0; }
+}
+
+@keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lobby-enter {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.lobby-card { animation: lobby-enter 0.4s ease; }
+.preview-video-wrap { animation: lobby-enter 0.4s ease 0.1s both; }
+
+/* ============================================================
+   15. RESPONSIVO
+   ============================================================ */
+@media (max-width: 900px) {
+    .lobby-main {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+        gap: 24px;
+        overflow-y: auto;
+    }
+
+    .lobby-preview-panel,
+    .lobby-form-panel {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .preview-video-wrap { max-width: 420px; margin: 0 auto; }
+
+    .call-header-center { position: static; transform: none; }
+    .call-header { gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+
+    .video-remote-pip { width: 140px; }
+
+    .ctrl-btn { min-width: 58px; padding: 8px 12px; }
+    .ctrl-label { display: none; }
+
+    .chat-panel { width: 100%; border-left: none; border-top: 1px solid var(--border-primary); }
+}
+
+@media (max-width: 480px) {
+    .lobby-card { padding: 24px 20px; }
+    .lobby-header { padding: 12px 16px; }
+    .btn-portfolio span { display: none; }
+    .btn-portfolio { padding: 7px 10px; }
+
+    .call-controls { gap: 6px; padding: 10px 12px 14px; }
+    .ctrl-btn { min-width: 48px; padding: 8px; }
+
+     .video-remote-pip { width: 110px; top: 10px; left: 10px; }
+     .remote-name-tag { bottom: 72px; }
+}

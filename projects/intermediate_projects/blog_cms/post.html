@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lendo Post | Blog CMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .post-header {
+            padding: 4rem 0 2rem;
+            text-align: center;
+        }
+
+        .post-content {
+            background: white;
+            padding: 3rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+        }
+
+        .post-cover {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            margin-bottom: 2rem;
+        }
+
+        .meta-header {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .comment-section {
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .comment-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .comment-header {
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="brand">Blog<span class="brand-dot">.</span>CMS</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="../landing_page/index.html">Portfólio</a></li>
+                <li><a href="admin.html" class="admin-btn">Admin Panel</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container animate-up">
+        <article id="post-view-full">
+            <div class="post-header">
+                <div class="meta-header" id="p-meta"></div>
+                <h1 id="p-title" style="font-size: 3rem; line-height: 1.1;">Carregando...</h1>
+            </div>
+
+            <img id="p-image" class="post-cover" src="" alt="Capa do post">
+
+            <div class="post-content" id="p-body">
+                <!-- Body content injected via JS -->
+            </div>
+
+            <!-- Comments -->
+            <section class="comment-section">
+                <h3>Comentários</h3>
+                <div style="margin: 2rem 0;">
+                    <form id="comment-form">
+                        <div class="form-group">
+                            <input type="text" id="c-name" class="form-control" placeholder="Seu Nome" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="c-text" class="form-control" style="min-height: 100px;"
+                                placeholder="O que você achou deste post?" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Enviar Comentário</button>
+                    </form>
+                </div>
+
+                <div id="comments-list">
+                    <!-- Comments injected via JS -->
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer style="padding: 4rem 0; text-align: center; border-top: 1px solid var(--border-color); margin-top: 4rem;">
+        <div class="container">
+            <p style="color: var(--text-muted)">&copy; 2026 Blog CMS. Criado para o seu portfólio.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

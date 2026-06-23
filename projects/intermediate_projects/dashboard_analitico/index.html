@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analítico | Premium DataViz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">📊</span>
+                    <span class="logo-text">DataDash</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="#dashboard"><span class="icon">🏠</span> Visão Geral</a></li>
+                    <li><a href="#analytics"><span class="icon">📈</span> Tráfego</a></li>
+                    <li><a href="#users"><span class="icon">👥</span> Usuários</a></li>
+                    <li><a href="#sales"><span class="icon">💰</span> Vendas</a></li>
+                    <li><a href="#settings" id="settings-link"><span class="icon">⚙️</span> Configurações</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=6366f1&color=fff" alt="Avatar">
+                    <div class="user-info">
+                        <span class="user-name">Admin User</span>
+                        <span class="user-role">Super Admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+                    <h1>Visão Geral do Sistema</h1>
+                </div>
+                <div class="header-right">
+                    <a href="../../beginner_projects/landing_page/index.html" class="portfolio-link">← Portfólio</a>
+                    <div class="notifications" id="notif-toggle">
+                        <span class="notif-icon">🔔</span>
+                        <span class="notif-badge" id="notif-badge">3</span>
+                        <div class="notif-dropdown" id="notif-dropdown">
+                            <div class="notif-dropdown-header">
+                                <h4>Notificações</h4>
+                                <button class="notif-clear" id="notif-clear">Limpar tudo</button>
+                            </div>
+                            <ul class="notif-list" id="notif-list">
+                                <li class="notif-item unread" data-id="1">
+                                    <span class="notif-item-icon green">💰</span>
+                                    <div class="notif-item-content">
+                                        <p class="notif-item-text">Nova venda de <strong>R$ 1.250,00</strong> registrada
+                                        </p>
+                                        <span class="notif-item-time">Há 5 minutos</span>
+                                    </div>
+                                </li>
+                                <li class="notif-item unread" data-id="2">
+                                    <span class="notif-item-icon blue">📈</span>
+                                    <div class="notif-item-content">
+                                        <p class="notif-item-text">Meta de tráfego mensal <strong>atingida!</strong></p>
+                                        <span class="notif-item-time">Há 2 horas</span>
+                                    </div>
+                                </li>
+                                <li class="notif-item unread" data-id="3">
+                                    <span class="notif-item-icon purple">👥</span>
+                                    <div class="notif-item-content">
+                                        <p class="notif-item-text"><strong>15 novos usuários</strong> cadastrados hoje
+                                        </p>
+                                        <span class="notif-item-time">Há 4 horas</span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="notif-dropdown-footer">
+                                <span>Nenhuma notificação pendente</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-grid" id="dashboard">
+                <!-- Stats Cards -->
+                <div class="stats-card glass" id="users">
+                    <div class="stats-icon blue">👥</div>
+                    <div class="stats-data">
+                        <span class="stats-label">Total de Usuários</span>
+                        <h3 class="stats-value">12.485</h3>
+                        <span class="stats-trend positive">+12% este mês</span>
+                    </div>
+                </div>
+                <div class="stats-card glass">
+                    <div class="stats-icon green">💰</div>
+                    <div class="stats-data">
+                        <span class="stats-label">Receita Total</span>
+                        <h3 class="stats-value">R$ 45.290</h3>
+                        <span class="stats-trend positive">+8.4% este mês</span>
+                    </div>
+                </div>
+                <div class="stats-card glass">
+                    <div class="stats-icon purple">🛒</div>
+                    <div class="stats-data">
+                        <span class="stats-label">Pedidos Mensais</span>
+                        <h3 class="stats-value">1.254</h3>
+                        <span class="stats-trend negative">-2.1% este mês</span>
+                    </div>
+                </div>
+                <div class="stats-card glass">
+                    <div class="stats-icon orange">⚡</div>
+                    <div class="stats-data">
+                        <span class="stats-label">Taxa de Conversão</span>
+                        <h3 class="stats-value">3.24%</h3>
+                        <span class="stats-trend positive">+0.5% este mês</span>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="chart-container large glass" id="analytics">
+                    <div class="chart-header">
+                        <h3>Crescimento de Tráfego</h3>
+                        <div class="chart-actions">
+                            <select id="traffic-interval">
+                                <option value="7">Últimos 7 dias</option>
+                                <option value="30" selected>Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container medium glass" id="sales">
+                    <div class="chart-header">
+                        <h3>Vendas por Categoria</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container small glass">
+                    <div class="chart-header">
+                        <h3>Distribuição de Canais</h3>
+                    </div>
+                    <div class="chart-body">
+                        <div class="chart-wrapper">
+                            <canvas id="sourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="table-container large glass">
+                    <div class="table-header">
+                        <h3>Transações Recentes</h3>
+                        <button class="btn-text">Ver todas</button>
+                    </div>
+                    <table class="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="client-cell">
+                                        <img src="https://ui-avatars.com/api/?name=Joao+Silva" alt="avatar">
+                                        <span>João Silva</span>
+                                    </div>
+                                </td>
+                                <td>14 Fev, 2026</td>
+                                <td>R$ 1.250,00</td>
+                                <td><span class="status-badge success">Concluído</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="client-cell">
+                                        <img src="https://ui-avatars.com/api/?name=Maria+Oliveira" alt="avatar">
+                                        <span>Maria Oliveira</span>
+                                    </div>
+                                </td>
+                                <td>13 Fev, 2026</td>
+                                <td>R$ 850,00</td>
+                                <td><span class="status-badge pending">Pendente</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="client-cell">
+                                        <img src="https://ui-avatars.com/api/?name=Carlos+Santos" alt="avatar">
+                                        <span>Carlos Santos</span>
+                                    </div>
+                                </td>
+                                <td>13 Fev, 2026</td>
+                                <td>R$ 2.100,00</td>
+                                <td><span class="status-badge success">Concluído</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="client-cell">
+                                        <img src="https://ui-avatars.com/api/?name=Ana+Costa" alt="avatar">
+                                        <span>Ana Costa</span>
+                                    </div>
+                                </td>
+                                <td>12 Fev, 2026</td>
+                                <td>R$ 450,00</td>
+                                <td><span class="status-badge error">Cancelado</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast for interactive demos -->
+    <div id="toast" class="toast">Ação realizada com sucesso!</div>
+
+    <!-- Settings Modal -->
+    <div class="settings-overlay" id="settings-overlay"></div>
+    <div class="settings-modal glass" id="settings" role="dialog" aria-label="Configurações">
+        <div class="settings-header">
+            <h3>⚙️ Configurações</h3>
+            <button class="settings-close" id="settings-close">✕</button>
+        </div>
+        <div class="settings-body">
+            <!-- Theme -->
+            <div class="settings-group">
+                <label class="settings-label">Tema</label>
+                <div class="settings-toggle-row">
+                    <span>🌙 Escuro</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>☀️ Claro</span>
+                </div>
+            </div>
+            <!-- Accent Color -->
+            <div class="settings-group">
+                <label class="settings-label">Cor de Destaque</label>
+                <div class="color-options" id="color-options">
+                    <button class="color-swatch active" data-color="indigo" style="--swatch:#6366f1"
+                        title="Indigo"></button>
+                    <button class="color-swatch" data-color="emerald" style="--swatch:#10b981"
+                        title="Esmeralda"></button>
+                    <button class="color-swatch" data-color="amber" style="--swatch:#f59e0b" title="Âmbar"></button>
+                    <button class="color-swatch" data-color="rose" style="--swatch:#f43f5e" title="Rosé"></button>
+                    <button class="color-swatch" data-color="cyan" style="--swatch:#06b6d4" title="Ciano"></button>
+                </div>
+            </div>
+            <!-- Font -->
+            <div class="settings-group">
+                <label class="settings-label">Fonte</label>
+                <select id="font-select" class="settings-select">
+                    <option value="Inter">Inter (Padrão)</option>
+                    <option value="Outfit">Outfit</option>
+                    <option value="system-ui">Sistema</option>
+                </select>
+            </div>
+            <!-- Animations -->
+            <div class="settings-group">
+                <label class="settings-label">Animações de Hover</label>
+                <div class="settings-toggle-row">
+                    <span>Desativadas</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="anim-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Ativadas</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

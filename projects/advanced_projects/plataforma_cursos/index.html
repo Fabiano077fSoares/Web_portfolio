@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Cursos Online | Portfólio</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Navbar / Header -->
+    <header class="top-nav glass-panel">
+        <div class="nav-left">
+            <a href="../../beginner_projects/landing_page/index.html" class="btn-back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Voltar ao Portfólio
+            </a>
+            <h1 class="logo">Code<span>Mastery</span></h1>
+        </div>
+
+        <div class="nav-right">
+            <button id="theme-toggle" class="btn-icon" aria-label="Alternar Tema">
+                <span id="theme-icon">🌙</span>
+            </button>
+            <div class="user-profile">
+                <img src="https://i.pravatar.cc/150?img=11" alt="Perfil do Usuário" class="avatar">
+                <span class="user-name">Aluno Tech</span>
+            </div>
+            <!-- Botão de Comprar Premium Mock -->
+            <button id="btn-upgrade" class="btn-primary btn-small">Upgrade Pro</button>
+        </div>
+    </header>
+
+    <!-- Visualização do Catálogo de Cursos -->
+    <section id="catalog-view" class="container catalog-section">
+        <div class="section-header">
+            <h2>Explore Nossos Cursos</h2>
+            <p>Aprenda as tecnologias mais requisitadas do mercado com conteúdo gratuito e de qualidade.</p>
+        </div>
+        <div class="courses-grid" id="courses-grid">
+            <!-- Cards de cursos gerados via JS -->
+        </div>
+    </section>
+
+    <!-- Visualização do Player do Curso (Inicialmente Oculto) -->
+    <div id="course-view" class="app-container hidden">
+        <!-- Barra Lateral de Módulos (Sidebar) -->
+        <aside class="sidebar glass-panel" id="sidebar">
+            <div class="sidebar-header">
+                <button id="btn-back-catalog" class="btn-text">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                    Voltar ao Catálogo
+                </button>
+                <div class="course-header-info">
+                    <h2 id="current-course-title">Conteúdo do Curso</h2>
+                </div>
+                <div class="progress-info">
+                    <span id="progress-text">0% Concluído</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modules-list" id="modules-list">
+                <!-- Módulos gerados via JS -->
+            </div>
+        </aside>
+
+        <!-- Área Principal do Vídeo -->
+        <main class="main-content">
+            <div class="video-container glass-panel">
+                <!-- YouTube Iframe integration -->
+                <div id="player-wrapper">
+                    <div id="youtube-player"></div>
+                </div>
+            </div>
+
+            <div class="lesson-info glass-panel">
+                <div class="lesson-header">
+                    <button id="btn-complete" class="btn-secondary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="check-icon">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>Marcar como Concluída</span>
+                    </button>
+                </div>
+
+                <div class="instructor-card">
+                    <img src="" alt="Canal" class="avatar-large" id="instructor-avatar">
+                    <div>
+                        <div class="instructor-info">
+                            <h4 id="instructor-name">Canal</h4>
+                        </div>
+                        <div class="credits">
+                            Curso criado por <span id="author-credit" class="author-tag">Autor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Certificado -->
+                <div class="certificate-section glass-panel hidden" id="certificate-sect">
+                    <div class="cert-content">
+                        <h3>🎉 Parabéns! Você concluiu o curso.</h3>
+                        <p>Seu certificado de conclusão já está disponível.</p>
+                    </div>
+                    <button id="btn-certificate" class="btn-primary">Gerar Certificado</button>
+                </div>
+        </main>
+    </div>
+
+    <!-- Modal de Pagamento (Mock) -->
+    <div class="modal-overlay hidden" id="payment-modal">
+        <div class="modal-content glass-panel">
+            <button class="btn-close" id="btn-close-modal">✕</button>
+            <h2>Desbloqueie o CodeMastery PRO</h2>
+            <p>Tenha acesso a projetos reais, mentorias e certificados verificados.</p>
+
+            <div class="price-box">
+                <span class="currency">R$</span>
+                <span class="amount">297</span>
+                <span class="period">/vitalício</span>
+            </div>
+
+            <form id="payment-form" class="payment-form">
+                <div class="form-group">
+                    <label>Nome no Cartão</label>
+                    <input type="text" placeholder="JOAO M SILVA" required>
+                </div>
+                <div class="form-group">
+                    <label>Número do Cartão</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Validade</label>
+                        <input type="text" placeholder="MM/AA" maxlength="5" required>
+                    </div>
+                    <div class="form-group half">
+                        <label>CVC</label>
+                        <input type="text" placeholder="123" maxlength="4" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Confirmar Pagamento</button>
+            </form>
+            <div id="payment-success" class="hidden success-msg">
+                Pagamento aprovado! Bem-vindo ao PRO.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <!-- Modal do Certificado -->
+    <div class="modal-overlay hidden" id="cert-modal">
+        <div class="cert-card-container">
+            <button class="btn-close-cert" id="btn-close-cert">✕</button>
+            <div class="certificate-card" id="certificate-print-area">
+                <div class="cert-header">
+                    <div class="cert-logo">Code<span>Mastery</span></div>
+                    <div class="cert-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path
+                                d="M12 15L15 12M12 15L9 12M12 15V3M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C14.4853 3 16.7353 4.00736 18.364 5.63604" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="cert-body">
+                    <h1 class="cert-title">Certificado de Conclusão</h1>
+                    <p class="cert-intro">Certificamos que</p>
+                    <h2 class="cert-student-name" id="cert-student-name">[Nome do Aluno]</h2>
+                    <p class="cert-text">concluiu com êxito o treinamento teórico e prático de</p>
+                    <h3 class="cert-course-name" id="cert-course-name">[Nome do Curso]</h3>
+                    <p class="cert-hours">ministrado pela plataforma <strong>CodeMastery</strong>.</p>
+                </div>
+
+                <div class="cert-footer">
+                    <div class="cert-date-box">
+                        <span class="cert-label">Data de Conclusão</span>
+                        <span class="cert-value" id="cert-date">--/--/----</span>
+                    </div>
+                    <div class="cert-sign-box">
+                        <span class="cert-label">Assinatura Digital</span>
+                        <span class="cert-sign">CodeMastery Academic</span>
+                    </div>
+                </div>
+
+                <div class="cert-disclaimer">
+                    Certificado apenas para fins de demonstração de Portfólio, sem validade real.
+                </div>
+            </div>
+
+            <div class="cert-actions">
+                <button class="btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

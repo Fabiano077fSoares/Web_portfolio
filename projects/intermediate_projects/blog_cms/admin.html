@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | Blog CMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="admin-body">
+    <!-- Admin Header -->
+    <nav class="admin-header">
+        <div class="container admin-nav">
+            <a href="index.html" class="brand" style="color: white">Blog<span class="brand-dot">.</span>CMS <span
+                    style="font-size: 0.8rem; opacity: 0.7; font-weight: 400;">Admin</span></a>
+            <div class="actions">
+                <a href="index.html" class="nav-link" style="color: white; margin-right: 1.5rem;">Ver Blog</a>
+                <button id="logout-btn" class="nav-link"
+                    style="color: var(--danger); background: none; font-weight: 600;">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Content Management Section -->
+        <section id="admin-dashboard">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Gerenciar Conteúdo</h2>
+                <button id="show-create-form" class="btn-primary">+ Novo Post</button>
+            </div>
+
+            <!-- Form (Create/Edit) -->
+            <div id="form-container" class="admin-container hidden">
+                <h3 id="form-title" style="margin-bottom: 1.5rem;">Criar Novo Post</h3>
+                <form id="post-form">
+                    <input type="hidden" id="post-id">
+                    <div class="form-group">
+                        <label for="title">Título do Post</label>
+                        <input type="text" id="title" class="form-control" placeholder="Ex: Melhores Práticas de CSS"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Categoria</label>
+                        <select id="category" class="form-control" required>
+                            <option value="Tecnologia">Tecnologia</option>
+                            <option value="Design">Design</option>
+                            <option value="Carreira">Carreira</option>
+                            <option value="Novidades">Novidades</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">URL da Imagem de Capa</label>
+                        <input type="url" id="image" class="form-control" placeholder="https://exemplo.com/imagem.jpg"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="excerpt">Resumo (Exibido na listagem)</label>
+                        <textarea id="excerpt" class="form-control" placeholder="Um breve resumo do seu post..."
+                            maxlength="200" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="content">Conteúdo Completo (HTML ou Texto)</label>
+                        <textarea id="content" class="form-control" placeholder="Escreva o corpo do seu post aqui..."
+                            required></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn-primary">Salvar Post</button>
+                        <button type="button" id="cancel-form" class="btn-primary"
+                            style="background: var(--text-muted);">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Posts Table -->
+            <div class="admin-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoria</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-posts-list">
+                        <!-- Table rows injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Simple Admin Auth Check (Simulated)
+        if (window.location.pathname.includes('admin.html')) {
+            const isAdmin = localStorage.getItem('isBlogAdmin');
+            if (isAdmin !== 'true') {
+                // In a real app we'd redirect to login, here we'll simulate a login if not authorized
+                const pass = prompt('Por favor, insira a senha do Admin (dica: admin):');
+                if (pass === 'admin') {
+                    localStorage.setItem('isBlogAdmin', 'true');
+                } else {
+                    alert('Acesso negado.');
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('isBlogAdmin');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+
+</html>

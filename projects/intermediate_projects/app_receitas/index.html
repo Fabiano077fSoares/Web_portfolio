@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="App de Receitas - Encontre, explore e salve suas receitas favoritas.">
+    <title>Sabor & Arte | App de Receitas</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- ===== Navbar ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="brand">Sabor<span class="brand-accent">&</span>Arte</a>
+            <div class="nav-actions">
+                <a href="../../beginner_projects/landing_page/index.html" class="nav-link">← Portfólio</a>
+                <button class="fav-filter-btn" id="fav-filter-btn" aria-label="Ver favoritos">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span class="fav-count" id="fav-count">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== Hero / Search Section ===== -->
+    <header class="hero">
+        <div class="hero-bg">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+        </div>
+        <div class="container hero-content animate-up">
+            <h1>Descubra Receitas <span class="gradient-text">Incríveis</span></h1>
+            <p class="hero-subtitle">Explore milhares de receitas de todo o mundo. Busque, favorite e cozinhe!</p>
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" class="search-input" id="search-input"
+                        placeholder="Busque por nome da receita..." autocomplete="off">
+                    <button class="search-clear" id="search-clear" aria-label="Limpar busca">✕</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Categories Section ===== -->
+    <section class="categories-section" id="categories-section">
+        <div class="container">
+            <div class="section-header animate-up">
+                <h2>Categorias Populares</h2>
+            </div>
+            <div class="categories-scroll" id="categories-list">
+                <!-- Categories injected via JS -->
+                <div class="loading-spinner" id="cat-loader">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Recipes Grid Section ===== -->
+    <section class="recipes-section" id="recipes-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 id="recipes-title">Receitas em Destaque</h2>
+                <span class="results-count" id="results-count"></span>
+            </div>
+            <div class="recipes-grid" id="recipes-grid">
+                <!-- Recipe cards injected via JS -->
+            </div>
+            <!-- Loading State -->
+            <div class="loading-state" id="loading-state">
+                <div class="spinner"></div>
+                <p>Buscando receitas deliciosas...</p>
+            </div>
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" style="display:none;">
+                <span class="empty-icon">🍽️</span>
+                <h3>Nenhuma receita encontrada</h3>
+                <p>Tente outro termo de busca ou explore as categorias.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Recipe Detail Modal ===== -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="recipe-modal" id="recipe-modal" role="dialog" aria-label="Detalhes da Receita">
+        <button class="modal-close" id="modal-close" aria-label="Fechar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <div class="modal-body" id="modal-body">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <a href="index.html" class="brand">Sabor<span class="brand-accent">&</span>Arte</a>
+            <p>Dados fornecidos por <a href="https://www.themealdb.com/" target="_blank" rel="noopener">TheMealDB</a>.
+                Projeto educacional para portfólio.</p>
+            <p>&copy; 2026 Sabor & Arte.</p>
+        </div>
+    </footer>
+
+    <!-- ===== Toast ===== -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

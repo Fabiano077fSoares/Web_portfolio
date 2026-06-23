@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chat em Tempo Real — Converse instantaneamente entre abas do navegador.">
+    <title>ChatFlow — Chat em Tempo Real</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ============================================ -->
+    <!-- TELA DE LOGIN                                -->
+    <!-- ============================================ -->
+    <section id="login-screen" class="login-screen">
+        <div class="login-card glass">
+            <a href="../../beginner_projects/landing_page/index.html" class="btn-portfolio-back login-back"
+                title="Voltar ao Portfólio">← Portfólio</a>
+            <div class="login-logo">
+                <div class="login-logo-icon">💬</div>
+                <h1>Chat<span>Flow</span></h1>
+            </div>
+            <p class="login-subtitle">Entre para conversar em tempo real</p>
+
+            <!-- Escolha de Avatar -->
+            <div class="avatar-picker">
+                <label>Escolha seu avatar</label>
+                <div class="avatar-options" id="avatar-options">
+                    <button type="button" class="avatar-btn selected" data-avatar="😀">😀</button>
+                    <button type="button" class="avatar-btn" data-avatar="😎">😎</button>
+                    <button type="button" class="avatar-btn" data-avatar="🤖">🤖</button>
+                    <button type="button" class="avatar-btn" data-avatar="🦊">🦊</button>
+                    <button type="button" class="avatar-btn" data-avatar="🐱">🐱</button>
+                    <button type="button" class="avatar-btn" data-avatar="🚀">🚀</button>
+                    <button type="button" class="avatar-btn" data-avatar="🎮">🎮</button>
+                    <button type="button" class="avatar-btn" data-avatar="🎵">🎵</button>
+                </div>
+            </div>
+
+            <!-- Campo de Nome -->
+            <div class="login-form">
+                <input type="text" id="username-input" placeholder="Seu nome de usuário..." maxlength="20"
+                    autocomplete="off">
+                <button class="btn btn-primary btn-enter" id="login-btn">
+                    Entrar no Chat <span>→</span>
+                </button>
+            </div>
+
+            <!-- Instruções de uso -->
+            <div class="login-tip">
+                <div class="tip-icon">💡</div>
+                <p><strong>Como funciona?</strong> Este chat conecta abas do navegador em tempo real. Após entrar, abra
+                    uma segunda aba para conversar com outro usuário!</p>
+                <button class="btn btn-open-tab" id="open-new-tab-btn">
+                    <span>🗗</span> Abrir Nova Aba do Chat
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- TELA PRINCIPAL DO CHAT                       -->
+    <!-- ============================================ -->
+    <section id="chat-app" class="chat-app hidden">
+
+        <!-- Sidebar -->
+        <aside class="sidebar glass" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="sidebar-logo-icon">💬</span>
+                    <span class="sidebar-logo-text">Chat<span>Flow</span></span>
+                </div>
+                <button class="btn-icon" id="theme-toggle" title="Alternar Tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+
+            <!-- Lista de Salas -->
+            <nav class="room-list">
+                <h3 class="sidebar-section-title">Salas</h3>
+                <button class="room-btn active" data-room="geral">
+                    <span class="room-icon">🏠</span>
+                    <span class="room-name">Geral</span>
+                    <span class="room-badge hidden" id="badge-geral">0</span>
+                </button>
+                <button class="room-btn" data-room="tecnologia">
+                    <span class="room-icon">💻</span>
+                    <span class="room-name">Tecnologia</span>
+                    <span class="room-badge hidden" id="badge-tecnologia">0</span>
+                </button>
+                <button class="room-btn" data-room="jogos">
+                    <span class="room-icon">🎮</span>
+                    <span class="room-name">Jogos</span>
+                    <span class="room-badge hidden" id="badge-jogos">0</span>
+                </button>
+                <button class="room-btn" data-room="aleatorio">
+                    <span class="room-icon">🎲</span>
+                    <span class="room-name">Aleatório</span>
+                    <span class="room-badge hidden" id="badge-aleatorio">0</span>
+                </button>
+            </nav>
+
+            <!-- Usuários Online -->
+            <div class="online-users">
+                <h3 class="sidebar-section-title">Online <span class="online-count" id="online-count">0</span></h3>
+                <ul id="online-list" class="online-list">
+                    <!-- Usuários online injetados via JS -->
+                </ul>
+            </div>
+
+            <!-- Botão de Sair -->
+            <div class="sidebar-footer">
+                <button class="btn btn-logout" id="logout-btn">
+                    <span>🚪</span> Sair
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área Principal do Chat -->
+        <main class="chat-main">
+            <!-- Header do Chat -->
+            <header class="chat-header glass">
+                <button class="btn-icon sidebar-toggle" id="sidebar-toggle">☰</button>
+                <div class="chat-header-info">
+                    <span class="chat-room-icon" id="current-room-icon">🏠</span>
+                    <div>
+                        <h2 id="current-room-name">Geral</h2>
+                        <span class="typing-indicator hidden" id="typing-indicator">
+                            <span class="typing-dots"><span></span><span></span><span></span></span>
+                            <span id="typing-user">Alguém</span> está digitando...
+                        </span>
+                    </div>
+                </div>
+                <a href="../../beginner_projects/landing_page/index.html" class="btn-portfolio-back"
+                    title="Voltar ao Portfólio">← Portfólio</a>
+            </header>
+
+            <!-- Área de Mensagens -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message" id="welcome-message">
+                    <span class="welcome-emoji">👋</span>
+                    <h3>Bem-vindo à sala <strong id="welcome-room">Geral</strong>!</h3>
+                    <p>Abra outra aba para conversar em tempo real.</p>
+                </div>
+            </div>
+
+            <!-- Input de Mensagem -->
+            <footer class="chat-input-area glass">
+                <div class="chat-input-container">
+                    <input type="text" id="message-input" placeholder="Digite sua mensagem..." maxlength="500"
+                        autocomplete="off">
+                    <button class="btn btn-send" id="send-btn" title="Enviar mensagem">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 2L11 13"></path>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+
+Observação IMPORTANTE!!!!!	
+Quando começar a utilizar o Bot novamente, será necessário inserir novamente os dólares e as moedas nas exchanges.
+Também não possuo mais o servidor da Vultr, então será necessário criar outro e também atualizar os códigos do projeto.
+As chaves e Api's nas exchanges já estão criadas podendo assim serem aproveitadas.
+
+
+
+

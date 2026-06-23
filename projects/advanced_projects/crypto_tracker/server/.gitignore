@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.db
+*.db-shm
+*.db-wal
+real_trades.log
+server.log
+*.log
